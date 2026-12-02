@@ -1133,16 +1133,20 @@ function makeParkPrint(width=1080) {
   return canvas;
 }
 
-window.makeStudioPrint=function(scene,seed,width,height=width*2){
- const r=random(seed), pick=n=>Math.floor(r()*n);
+function studioRecipe(scene,seed){
+ const r=random(seed),pick=n=>Math.floor(r()*n);
+ const palette=pick(palettes.length),mode=pick(lights.length),angle=pick(360),mid=.30+r()*.40;
+ const type=pick(scenes[scene].variants.length),flip=r()<.5,texture=pick(treatments[scene].length);
+ return {palette,mode,angle,mid,type,flip,texture};
+}
+function studioPrint(scene,seed,width,height=width*2,settings=studioRecipe(scene,seed)){
+ const {palette,mode,angle,mid,type,flip,texture}=settings;
  const canvas=createCanvas(width,height);
- const palette=palettes[pick(palettes.length)];
- const light={mode:pick(lights.length),angle:pick(360),mid:.30+r()*.40};
- const card={scene,type:pick(scenes[scene].variants.length),seed,flip:r()<.5};
- const finish=defaultFinish(scene,seed^0x2386,pick(treatments[scene].length));
- render(canvas,palette,light,card,finish);
+ render(canvas,palettes[palette],{mode,angle,mid},{scene,type,seed,flip},defaultFinish(scene,seed^0x2386,texture));
  return canvas;
-};
+}
+window.makeStudioPrint=studioPrint;
+window.printCatalogue={scenes,lights,treatments,stocks,palettes:palettes.map(p=>p.name),studioRecipe};
 window.makeParkPrint=makeParkPrint;
 window.shoreMotion=shoreMotion;
 window.makeCoastPrint=function(view,seed,width=1080,height=width*2,paletteName){

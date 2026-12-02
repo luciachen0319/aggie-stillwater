@@ -85,6 +85,19 @@ footer span{display:flex;align-items:center;gap:8px}footer img{width:19px;height
 #settlingCues p{margin:0;font:inherit;color:inherit}
 .sitting #digits{font-size:64px}.sitting #phase{font:600 11px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
 .intro{padding:48px 0 28px}.intro p{margin-top:12px}
+.aboutLayout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:clamp(32px,7vw,100px);margin:48px 0;border-bottom:1px solid var(--line);padding-bottom:34px}
+.aboutCopy h1{margin-bottom:28px}
+.aboutCopy h2{font-size:clamp(27px,3vw,38px);max-width:22em;margin-bottom:14px}
+.aboutCopy p{line-height:1.65;max-width:56ch;margin:0 0 14px}
+.aboutCopy .textbtn{color:var(--clay)}
+.aboutArtwork figcaption{padding-top:10px}
+@media(max-width:700px){
+ .aboutLayout{grid-template-columns:minmax(0,1fr);margin:30px 0;gap:20px}
+ .aboutCopy h1{margin-bottom:24px}
+}
+@media(max-width:380px){
+ header .bar{width:calc(100% - 24px)}header .brand{font-size:25px;gap:6px}header nav{gap:12px}
+}
 .galleryDay,.empty{border-top:1px solid var(--line);padding:20px 0 34px}
 .galleryDay h2{font-size:26px;margin:0 0 18px}
 .printGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}

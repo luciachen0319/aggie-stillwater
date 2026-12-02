@@ -260,7 +260,20 @@ function renderGallery(cards){
   galleryCards.set(img,card);galleryVisibility.observe(img);
  }
 }
-function route(){const collection=location.hash==='#collection';$('collection').hidden=!collection;$('practice').hidden=collection;$('collectionLink').setAttribute('aria-current',collection?'page':'false');$('practiceLink').setAttribute('aria-current',collection?'false':'page')}
+const pages=['practice','collection','about'];
+function route(){
+ const hash=location.hash.slice(1);
+ const current=pages.includes(hash)?hash:'practice';
+ for(const page of pages){
+  $(page).hidden=page!==current;
+  $(page+'Link').setAttribute('aria-current',page===current?'page':'false');
+ }
+}
+const aboutImage=$('aboutPrint');
+new ResizeObserver(()=>renderCardImage(aboutImage,{art:13,seed:887},aboutImage.parentElement)).observe(aboutImage.parentElement);
+document.querySelector('.skip').onclick=event=>{
+ event.preventDefault();$('main').focus();
+};
 window.addEventListener('hashchange',route);
 window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix)){active=read('timer');duration=read('duration',10);renderTimer();renderJournal();tick()}});
 let view=null,blob=null;

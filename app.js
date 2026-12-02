@@ -239,7 +239,7 @@ function showCard(card){
  revealCard=card;revealImage=picture(card,wallpaperWidth);
  const verse=VERSES.find(item=>item.verse===card.verse);
  $('wallQuote').textContent='“'+verse.quote+'”';
- $('wallCite').textContent='Dhammapada · Verse '+verse.verse;
+ $('wallCite').textContent=verse.citation;
  $('edition').textContent=edition(card.art,card.coastPalette);
  $('wallArt').alt=artwork[card.art][1];$('wallArt').src=revealImage;
  $('wallSave').disabled=false;$('wallStatus').textContent='';
@@ -275,12 +275,12 @@ $('wallSave').onclick=async()=>{
 async function openVerse(card,src){view=card;const v=VERSES.find(v=>v.verse===card.verse),a=artwork[card.art],key=card.date;
  const url=hostedURL;
  $('resultDate').textContent=dateLabel(key,{month:'long',day:'numeric',year:'numeric'});$('resultDate').dateTime=key;
- $('quote').textContent='“'+v.quote+'”';$('cite').textContent='Dhammapada · Verse '+v.verse;
- $('reflection').textContent=v.reflection;$('source').href=VERSE_SOURCE;
- $('source').textContent='Dhammapada, verse '+v.verse+' · '+TRANSLATOR+' ↗';
+ $('quote').textContent='“'+v.quote+'”';$('cite').textContent=v.citation;
+ $('reflection').textContent=v.reflection;$('source').href=v.source;
+ $('source').textContent=v.credit+' · Read source ↗';
  $('shareStatus').textContent='';blob=null;$('save').disabled=true;$('share').disabled=true;
  if(!$('result').open)$('result').showModal();$('result').scrollTop=0;
- try{$('qr').replaceChildren(window.cardQR(url));const png=await window.prepareShareCard({quote:v.quote,verse:v.verse,dateLabel:$('resultDate').textContent,artUrl:src,url,palette:{paper:a[2],ink:a[3],accent:a[4]},minutes:card.minutes});if(view===card){blob=png;$('save').disabled=false;$('share').disabled=false}}catch{$('shareStatus').textContent='The share image could not be prepared. Close and reopen the card to retry.'}}
+ try{$('qr').replaceChildren(window.cardQR(url));const png=await window.prepareShareCard({quote:v.quote,citation:v.citation,dateLabel:$('resultDate').textContent,artUrl:src,url,palette:{paper:a[2],ink:a[3],accent:a[4]},minutes:card.minutes});if(view===card){blob=png;$('save').disabled=false;$('share').disabled=false}}catch{$('shareStatus').textContent='The share image could not be prepared. Close and reopen the card to retry.'}}
 function filename(){return 'Stillwater-'+(view.finished||view.date)+'.png'}
 $('save').onclick=()=>{if(blob){window.downloadShareCard(blob,filename());$('shareStatus').textContent='Your card is ready to save.'}};
 $('share').onclick=async()=>{if(!blob)return;try{const file=new File([blob],filename(),{type:'image/png'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Stillwater · Daily reflection'});$('shareStatus').textContent='Card shared.'}else{window.downloadShareCard(blob,filename());$('shareStatus').textContent='Your PNG is ready to post on your favorite platform.'}}catch(e){if(e.name!=='AbortError')$('shareStatus').textContent='Use Save PNG to share the image.'}};

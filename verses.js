@@ -1,8 +1,6 @@
 // Excerpts from F. Max Müller's 1881 public-domain translation.
 // Reflections are contemporary practice notes written for Stillwater.
-const VERSE_SOURCE = "https://en.wikisource.org/wiki/Dhammapada_(Muller)";
-const TRANSLATOR = "F. Max Müller";
-const VERSES = [
+const dhammapada = [
   {
     verse: 82,
     quote: "Wise people, after they have listened to the laws, become serene, like a deep, smooth, and still lake.",
@@ -124,3 +122,145 @@ const VERSES = [
     reflection: "Remember a particular moment when someone's company made a hard day easier. A short message of thanks can acknowledge that moment."
   }
 ];
+
+// The new English renderings are translated for Stillwater from the linked classical texts.
+// Numeric Dhammapada identifiers are already stored in readers' collections.
+const VERSES = dhammapada.map(entry => ({
+  ...entry,
+  citation: 'Dhammapada · Verse ' + entry.verse,
+  source: 'https://en.wikisource.org/wiki/Dhammapada_(Muller)',
+  credit: 'English translation by F. Max Müller'
+}));
+
+function addExcerpts(title, source, excerpts) {
+  VERSES.push(...excerpts.map(entry => ({
+    ...entry,
+    citation: title + ' · ' + entry.location,
+    source: source + '#:~:text=' + encodeURIComponent(entry.anchor),
+    credit: 'English rendering for Stillwater'
+  })));
+}
+
+addExcerpts("Platform Sutra", "https://vbs.drbachinese.org/online_reading/sutra_explanation/SixthPat/sixthpatSutra.htm", [
+  {
+    "verse": "platform-lamp",
+    "location": "Chapter 4",
+    "anchor": "燈是光之體",
+    "quote": "The lamp is the substance of the light. The light is the lamp at work.",
+    "reflection": "Huineng compares concentration and wisdom to a lamp and its light. As you turn toward the next person, what does the attention you gathered here help you see?"
+  },
+  {
+    "verse": "platform-upright",
+    "location": "Chapter 4",
+    "anchor": "常行一直心",
+    "quote": "In every place, walking, standing, sitting, or lying down, always practice with a straightforward heart.",
+    "reflection": "On your walk from here, recall something you want to say honestly. See if you can put it into a few kind, plain words."
+  },
+  {
+    "verse": "platform-flow",
+    "location": "Chapter 4",
+    "anchor": "心不住法",
+    "quote": "When the mind does not settle on any one thing, the Way flows freely.",
+    "reflection": "Notice one description you have fixed on this sit, perhaps “restless” or “quiet.” What else happened that the word leaves out?"
+  },
+  {
+    "verse": "platform-steadiness",
+    "location": "Chapter 5",
+    "anchor": "外離相為禪",
+    "quote": "Outwardly, freedom from attachment to appearances is meditation. Inwardly, steadiness is concentration.",
+    "reflection": "Let the sounds in the room come back into focus. Notice whether a sound can change while you keep listening."
+  },
+]);
+
+addExcerpts("Diamond Sutra", "https://cbetaonline.dila.edu.tw/zh/T0235", [
+  {
+    "verse": "diamond-giving",
+    "location": "Section 4",
+    "anchor": "菩薩於法應無所住行於布施",
+    "quote": "A bodhisattva practices giving without resting on anything at all.",
+    "reflection": "Think of one small thing you could offer today. What would help the person receiving it, even if nobody knew you gave it?"
+  },
+  {
+    "verse": "diamond-abiding",
+    "location": "Section 10",
+    "anchor": "應無所住而生其心",
+    "quote": "Let the mind arise without making its home anywhere.",
+    "reflection": "When a thought about the next hour comes, give it room. Notice the moment when another sound or sensation comes into view."
+  },
+  {
+    "verse": "diamond-raft",
+    "location": "Section 6",
+    "anchor": "如筏喻者",
+    "quote": "Understand that the teaching I have spoken is like a raft. Even the teachings are to be let go.",
+    "reflection": "Recall an instruction that helped you settle today. Once it has done its work, what is it like to let the words fall quiet?"
+  },
+  {
+    "verse": "diamond-dew",
+    "location": "Section 32",
+    "anchor": "一切有為法",
+    "quote": "See all conditioned things this way: as a dream, an illusion, a bubble, a shadow, as dew or a flash of lightning.",
+    "reflection": "Listen for the last trace of the bowl. Can you hear exactly when it becomes silence?"
+  },
+]);
+
+addExcerpts("Fukanzazengi", "https://ja.wikisource.org/wiki/普勸坐禪儀", [
+  {
+    "verse": "fukan-rising",
+    "location": "Dōgen",
+    "anchor": "若從坐起",
+    "quote": "When you finish sitting, begin to move slowly. Rise with ease and care.",
+    "reflection": "Before you reach for your phone or bag, feel the shift of weight that lets you stand. Give that movement its own time."
+  },
+  {
+    "verse": "fukan-light",
+    "location": "Dōgen",
+    "anchor": "須學回光返照之退歩",
+    "quote": "Learn the backward step that turns the light around to shine inward.",
+    "reflection": "Recall a moment when your attention went out in search of something. What can you feel here before you follow it?"
+  },
+  {
+    "verse": "fukan-ears",
+    "location": "Dōgen",
+    "anchor": "要令耳與肩對",
+    "quote": "Let the ears line up with the shoulders, and the nose with the navel.",
+    "reflection": "Notice where your head rests above your shoulders. If it feels comfortable, find a balance that takes a little less effort."
+  },
+  {
+    "verse": "fukan-lightning",
+    "location": "Dōgen",
+    "anchor": "形質如草露",
+    "quote": "The body is like dew on grass. A lifetime is like a flash of lightning.",
+    "reflection": "Think of someone you have been meaning to spend time with. Is there a small way to make room for them today?"
+  },
+]);
+
+addExcerpts("Sandōkai", "https://terebess.hu/zen/shitou-eng.html", [
+  {
+    "verse": "sandokai-steps",
+    "location": "Shitou Xiqian",
+    "anchor": "明暗各相對",
+    "quote": "Light and dark face one another like the forward foot and the trailing foot in a step.",
+    "reflection": "When you next walk, feel both feet for a moment. Notice how each takes its turn bearing your weight."
+  },
+  {
+    "verse": "sandokai-elements",
+    "location": "Shitou Xiqian",
+    "anchor": "火熱風動搖",
+    "quote": "Fire has heat, wind stirs, water has wetness, and earth is firm.",
+    "reflection": "Feel the warmth of your hands, the air at your nostrils, or the floor underfoot. Stay with one of these simple sensations for a breath."
+  },
+  {
+    "verse": "sandokai-path",
+    "location": "Shitou Xiqian",
+    "anchor": "觸目不會道",
+    "quote": "If you miss the Way in what meets your eyes, how will your feet know the path?",
+    "reflection": "Before you look for something to do next, let one ordinary detail of this room come into focus. What had you passed over?"
+  },
+  {
+    "verse": "sandokai-time",
+    "location": "Shitou Xiqian",
+    "anchor": "謹白參玄人",
+    "quote": "To those who study the mystery, I offer this earnest request: do not let your days pass in vain.",
+    "reflection": "Think back over these few minutes of sitting. Which small moment would you like to give this much attention to again?"
+  },
+]);

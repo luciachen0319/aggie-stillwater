@@ -98,7 +98,7 @@
     ctx.restore();
   }
 
-  function renderCard({quote, verse, dateLabel, url, palette, minutes}, image) {
+  function renderCard({quote, verse, citation, dateLabel, url, palette, minutes}, image) {
     const canvas = document.createElement("canvas");
     canvas.width = WIDTH;
     const ctx = canvas.getContext("2d");
@@ -139,7 +139,7 @@
     lines.forEach((line, i) => ctx.fillText(line, MARGIN, blockTop + i * lineHeight));
     ctx.fillStyle = palette.accent;
     ctx.font = "600 22px " + SANS;
-    const source = /^Dhammapada/i.test(String(verse)) ? String(verse) : "Dhammapada " + verse;
+    const source = citation ?? (/^Dhammapada/i.test(String(verse)) ? String(verse) : "Dhammapada " + verse);
     ctx.fillText(source.toUpperCase(), MARGIN + 2, blockTop + lines.length * lineHeight + 22);
 
     const footerTop = bodyTop + bodyHeight;

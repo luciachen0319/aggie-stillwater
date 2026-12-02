@@ -560,10 +560,14 @@ function tidalFrame(canvas,view){
  const top=Math.max(0,Math.min(560-h,245-h/2));
  return {scale,left,top};
 }
-function drawTidalView(canvas, view, seed, dryShore=false) {
+const originalCoastPalette=palettes.find(p=>p.name==='Indigo Saffron');
+function coastPalette(name){
+ return palettes.find(p=>p.name===name)||originalCoastPalette;
+}
+window.drawCoastPalette=seed=>palettes[Math.floor(random(seed^0x752814)()*palettes.length)].name;
+function drawTidalView(canvas, view, seed, p, dryShore=false) {
   const c = canvas.getContext('2d');
   const rng = random(seed), between = (a,b) => a + (b-a)*rng();
-  const p = palettes.find(row => row.name === 'Indigo Saffron');
   const [ink, blue, mist] = p.water;
   const gold = p.leaves[1], light = p.petal[1], sand = p.vein;
   const slate = mix(blue, gold, .25), silver = mix(mist, light, .65);
@@ -727,13 +731,12 @@ function drawTidalView(canvas, view, seed, dryShore=false) {
   [lowTide,dusk,rain][view]();
   c.fillStyle=c.createPattern(paper,'repeat'); c.fillRect(0,0,400,560);
   c.restore();
-  if(view===0&&!dryShore)surfPainter(canvas,seed)(0,1);
+  if(view===0&&!dryShore)surfPainter(canvas,seed,p)(0,1);
 }
 // Reuse the same ink plates for the live shoreline and the saved print.
-function surfPainter(canvas, seed) {
+function surfPainter(canvas, seed, p) {
   const ctx=canvas.getContext('2d'), frame=tidalFrame(canvas,0), scale=frame.scale;
   const left=frame.left-3, right=left+canvas.width/scale+6;
-  const p=palettes.find(row=>row.name==='Indigo Saffron');
   const [,blue,mist]=p.water, cream=mix(mist,p.petal[1],.65);
   const mixColor=mix(mist,blue,.43);
   const wet=mix(p.leaves[1],mist,.43), pale=mix(blue,cream,.68);
@@ -800,14 +803,15 @@ function surfPainter(canvas, seed) {
     ctx.fillStyle=grain;ctx.fillRect(left,-2,right-left+2,562);ctx.restore();
   };
 }
-function shoreMotion(canvas, seed, onState) {
+function shoreMotion(canvas, seed, onState, paletteName) {
+  const p=coastPalette(paletteName);
   const media=matchMedia('(prefers-reduced-motion: reduce)');
   const rect=canvas.getBoundingClientRect(), density=window.devicePixelRatio||1;
   canvas.width=Math.min(1440,Math.max(560,Math.ceil(Math.max(rect.width,rect.height/2)*density)));
   canvas.height=canvas.width*2;
   const dry=createCanvas(canvas.width,canvas.height);
-  drawTidalView(dry,0,seed,true);
-  const ctx=canvas.getContext('2d'), water=surfPainter(canvas,seed);
+  drawTidalView(dry,0,seed,p,true);
+  const ctx=canvas.getContext('2d'), water=surfPainter(canvas,seed,p);
   let speed=1,time=0,visible=true,paused=media.matches,frame=0,last=0,disposed=false;
   function paint(){
     ctx.drawImage(dry,0,0);
@@ -1041,7 +1045,7 @@ window.makeStudioPrint=function(scene,seed,width,height=width*2){
 };
 window.makeParkPrint=makeParkPrint;
 window.shoreMotion=shoreMotion;
-window.makeCoastPrint=function(view,seed,width=1080,height=width*2){
- const canvas=createCanvas(width,height);drawTidalView(canvas,view,seed);return canvas;
+window.makeCoastPrint=function(view,seed,width=1080,height=width*2,paletteName){
+ const canvas=createCanvas(width,height);drawTidalView(canvas,view,seed,coastPalette(paletteName));return canvas;
 };
 })();

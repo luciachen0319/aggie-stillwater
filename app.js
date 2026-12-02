@@ -31,7 +31,7 @@ const artwork=[
 ];
 const artPath=n=>artwork[n][0]+'.jpg';
 const tidalNames=['Low tide','Harbour at dusk','After the squall'];
-for(const name of tidalNames) artwork.push([name,name+' on the Indigo Saffron coast','#f6efdb','#24274a','#76561c']);
+for(const name of tidalNames) artwork.push([name,name+' on the coast','#f6efdb','#24274a','#76561c']);
 // Keep the original IDs, including the two archived coastal studies, readable.
 const animatedTide=4, archivedZachry=7, aggiePark=8, firstStudio=9, stillTide=14;
 artwork.push(
@@ -42,7 +42,7 @@ for(const name of ['Rain pond','Bamboo path','Raked sand','Tidal lines','Mountai
  artwork.push([name,name+' · woodblock print','#f4efdd','#314238','#855735']);
 }
 const drawTiers=[
- {weight:99,arts:[0,1,2,3,9,10,11,12,13,stillTide]},
+ {weight:99,arts:[0,1,2,3,9,10,11,12,13]},
  {weight:1,arts:[animatedTide]}
 ];
 function drawArt(previous,random=Math.random){
@@ -55,8 +55,10 @@ function drawArt(previous,random=Math.random){
   roll-=tier.weight;
  }
 }
-function edition(art){
- if(art===animatedTide)return 'Hidden · Moving print';
+// Earlier releases also awarded this same Low Tide composition under ID 14.
+function isMovingTide(art){return art===animatedTide||art===stillTide}
+function edition(art,palette='Indigo Saffron'){
+ if(isMovingTide(art))return 'Hidden · Moving print · '+palette;
  if(art===archivedZachry||art===aggiePark)return 'Rare campus print';
  return '';
 }
@@ -65,7 +67,7 @@ function picture(card,width,height=width*2){
  if(card.art<4||card.art===archivedZachry)return artPath(card.art);
  const studio=card.art>=firstStudio&&card.art<stillTide;
  const print=card.art===aggiePark?window.makeParkPrint(width):studio?window.makeStudioPrint(card.art-firstStudio,card.seed,width,height)
-   :window.makeCoastPrint(card.art===stillTide?0:card.art-4,card.seed,width,height);
+   :window.makeCoastPrint(card.art===stillTide?0:card.art-4,card.seed,width,height,card.coastPalette);
  const src=width===wallpaperWidth&&height===width*2?print.toDataURL('image/png'):print.toDataURL('image/jpeg',.96);
  return src;
 }
@@ -86,7 +88,7 @@ function renderCardImage(img,card,box=img){
  if(!card||!w||!h)return;
  const density=Math.min(window.devicePixelRatio||1,2048/Math.max(w,h));
  const width=Math.round(w*density),height=Math.round(h*density);
- const key=[card.art,card.seed,width,height].join('/');
+ const key=[card.art,card.seed,card.coastPalette,width,height].join('/');
  if(img.dataset.print===key)return;
  img.src=picture(card,width,height);
  img.dataset.print=key;
@@ -123,6 +125,7 @@ function complete(sit){const key=dateKey(new Date(sit.deadline));let card=read('
   const prior=records()[0];
   const art=drawArt(prior?.art);
   const next={date:key,verse:newVerse(),art,seed:crypto.getRandomValues(new Uint32Array(1))[0],minutes:sit.minutes,finished:sit.deadline};
+  if(art===animatedTide)next.coastPalette=window.drawCoastPalette(next.seed);
   if(card)write('day.'+key+'.'+(card.finished||'first'),card);
   card=next;write('day.'+key,card)
  }
@@ -158,7 +161,7 @@ const galleryVisibility=new IntersectionObserver(entries=>{
  }
 },{rootMargin:'200px 0px'});
 function renderGallery(){const gallery=$('gallery'),cards=records();galleryVisibility.disconnect();gallerySizes.disconnect();pendingPrints.clear();gallery.replaceChildren();gallery.className=cards.length?'grid':'';if(!cards.length){gallery.innerHTML='<div class="empty">'+icon('layers')+'<h2>Your collection begins with a sit.</h2><p>Complete a meditation to keep your first illustrated verse.</p><a href="#practice" class="primary">Go to daily practice</a></div>';return}
- for(const card of cards){const v=VERSES.find(v=>v.verse===card.verse);if(!v)continue;const b=document.createElement('button');b.className='galleryitem';b.innerHTML='<img alt="" decoding="async"><span class="kicker">'+dateLabel(card.date,{month:'short',day:'numeric',year:'numeric'})+'</span><strong></strong>';const rarity=edition(card.art);if(rarity)b.querySelector('.kicker').append(' · '+rarity);b.querySelector('strong').textContent=v.quote;b.onclick=()=>showCard(card);gallery.append(b);
+ for(const card of cards){const v=VERSES.find(v=>v.verse===card.verse);if(!v)continue;const b=document.createElement('button');b.className='galleryitem';b.innerHTML='<img alt="" decoding="async"><span class="kicker">'+dateLabel(card.date,{month:'short',day:'numeric',year:'numeric'})+'</span><strong></strong>';const rarity=edition(card.art,card.coastPalette);if(rarity)b.querySelector('.kicker').append(' · '+rarity);b.querySelector('strong').textContent=v.quote;b.onclick=()=>showCard(card);gallery.append(b);
   const img=b.querySelector('img');galleryCards.set(img,card);galleryVisibility.observe(img);
  }}
 function route(){const collection=location.hash==='#collection';$('collection').hidden=!collection;$('practice').hidden=collection;$('collectionLink').setAttribute('aria-current',collection?'page':'false');$('practiceLink').setAttribute('aria-current',collection?'false':'page')}
@@ -176,14 +179,14 @@ $('wallPause').onclick=()=>surf?.toggle();
 function showCard(card){
  if(!card)return;
  revealCard=card;revealImage=picture(card,wallpaperWidth);
- $('edition').textContent=edition(card.art);
+ $('edition').textContent=edition(card.art,card.coastPalette);
  $('wallArt').alt=artwork[card.art][1];$('wallArt').src=revealImage;
  $('wallSave').disabled=false;$('wallStatus').textContent='';
  if(!$('reveal').open)$('reveal').showModal();
  surf?.destroy();surf=null;
- $('wallSurf').hidden=$('wallPause').hidden=card.art!==4;
- if(card.art===4){
-  surf=window.shoreMotion($('wallSurf'),card.seed,paused=>{$('wallPause').textContent=paused?'Play waves':'Pause waves'});
+ $('wallSurf').hidden=$('wallPause').hidden=!isMovingTide(card.art);
+ if(isMovingTide(card.art)){
+  surf=window.shoreMotion($('wallSurf'),card.seed,paused=>{$('wallPause').textContent=paused?'Play waves':'Pause waves'},card.coastPalette);
   surf.setSpeed(.5+(card.seed%14)/10);
  }
 }

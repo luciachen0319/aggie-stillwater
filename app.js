@@ -29,7 +29,7 @@ const artwork=[
  ['garden','Autumn trees and raked gravel in a rock garden','#f5eadc','#503c31','#a05237'],
  ['lotus','Lotus flowers rising from a green pond','#f4ede4','#36483a','#945c5e']
 ];
-const artPath=n=>artwork[n][0]+'.jpg';
+const artPath=n=>(n<4?'archive/':'')+artwork[n][0]+'.jpg';
 const tidalNames=['Low tide','Harbour at dusk','After the squall'];
 for(const name of tidalNames) artwork.push([name,name+' on the coast','#f6efdb','#24274a','#76561c']);
 // Keep the original IDs, including the two archived coastal studies, readable.
@@ -42,7 +42,7 @@ for(const name of ['Rain pond','Bamboo path','Raked sand','Tidal lines','Mountai
  artwork.push([name,name+' · woodblock print','#f4efdd','#314238','#855735']);
 }
 const drawTiers=[
- {weight:99,arts:[0,1,2,3,9,10,11,12,13]},
+ {weight:99,arts:[9,10,11,12,13]},
  {weight:1,arts:[animatedTide]}
 ];
 function drawArt(previous,random=Math.random){

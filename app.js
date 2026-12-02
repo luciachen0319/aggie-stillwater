@@ -42,8 +42,8 @@ for(const name of ['Rain pond','Bamboo path','Raked sand','Tidal lines','Mountai
  artwork.push([name,name+' · woodblock print','#f4efdd','#314238','#855735']);
 }
 const drawTiers=[
- {weight:90,arts:[0,1,2,3,9,10,11,12,13,stillTide]},
- {weight:10,arts:[animatedTide]}
+ {weight:99,arts:[0,1,2,3,9,10,11,12,13,stillTide]},
+ {weight:1,arts:[animatedTide]}
 ];
 function drawArt(previous,random=Math.random){
  let roll=random()*100;
@@ -61,17 +61,12 @@ function edition(art){
  return '';
 }
 const wallpaperWidth=1440;
-const thumbs=new Map();
 function picture(card,width,height=width*2){
- const thumbnail=width===180&&height===360;
  if(card.art<4||card.art===archivedZachry)return artPath(card.art);
- const key=card.art===aggiePark?'campus-park':card.art+'/'+card.seed;
- if(thumbnail&&thumbs.has(key))return thumbs.get(key);
  const studio=card.art>=firstStudio&&card.art<stillTide;
  const print=card.art===aggiePark?window.makeParkPrint(width):studio?window.makeStudioPrint(card.art-firstStudio,card.seed,width,height)
    :window.makeCoastPrint(card.art===stillTide?0:card.art-4,card.seed,width,height);
  const src=width===wallpaperWidth&&height===width*2?print.toDataURL('image/png'):print.toDataURL('image/jpeg',.96);
- if(thumbnail){if(thumbs.size>=120)thumbs.delete(thumbs.keys().next().value);thumbs.set(key,src)}
  return src;
 }
 function dailyPreview(date) {
@@ -85,16 +80,22 @@ function dailyPreview(date) {
  return preview;
 }
 const artbox=$('heroArt').parentElement;
-let heroCard=null,heroKey='';
+let heroCard=null;
+function renderCardImage(img,card,box=img){
+ const w=box.clientWidth,h=box.clientHeight;
+ if(!card||!w||!h)return;
+ const density=Math.min(window.devicePixelRatio||1,2048/Math.max(w,h));
+ const width=Math.round(w*density),height=Math.round(h*density);
+ const key=[card.art,card.seed,width,height].join('/');
+ if(img.dataset.print===key)return;
+ img.src=picture(card,width,height);
+ img.dataset.print=key;
+}
 function renderHero(){
- if(!heroCard||!artbox.clientWidth||!artbox.clientHeight)return;
- const density=Math.min(window.devicePixelRatio||1,2048/Math.max(artbox.clientWidth,artbox.clientHeight));
- const width=Math.round(artbox.clientWidth*density),height=Math.round(artbox.clientHeight*density);
- const key=[heroCard.art,heroCard.seed,width,height].join('/');
- if(key===heroKey)return;
- $('heroArt').src=picture(heroCard,width,height);
- $('heroArt').alt=artwork[heroCard.art][1];
- heroKey=key;
+ if(!heroCard)return;
+ const img=$('heroArt');
+ img.alt=artwork[heroCard.art][1];
+ renderCardImage(img,heroCard,artbox);
 }
 new ResizeObserver(renderHero).observe(artbox);
 const presets=[5,10,15,20];let duration=read('duration',10),active=read('timer'),interval=null,audioCtx=null,displayedDay='';
@@ -133,8 +134,33 @@ function renderJournal(){const key=journalDay();displayedDay=key;const card=read
  const monday=dateFrom(key);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);let doneCount=0;$('week').replaceChildren();
  for(let i=0;i<7;i++){const day=new Date(monday);day.setDate(day.getDate()+i);const k=dateKey(day),done=!!read('day.'+k);if(done)doneCount++;const node=document.createElement('div');node.className='day'+(k===key?' today':'')+(done?' done':'');node.setAttribute('aria-label',dateLabel(k,{weekday:'long',month:'long',day:'numeric'})+(done?', completed':k===key?', today':''));node.innerHTML='<span>'+dateLabel(k,{weekday:'short'})+'</span><b>'+(done?icon('check'):day.getDate())+'</b>';$('week').append(node)}
  $('weekcount').textContent=doneCount+' of 7 days practiced';renderGallery()}
-function renderGallery(){const gallery=$('gallery'),cards=records();gallery.replaceChildren();gallery.className=cards.length?'grid':'';if(!cards.length){gallery.innerHTML='<div class="empty">'+icon('layers')+'<h2>Your collection begins with a sit.</h2><p>Complete a meditation to keep your first illustrated verse.</p><a href="#practice" class="primary">Go to daily practice</a></div>';return}
- for(const card of cards){const v=VERSES.find(v=>v.verse===card.verse);if(!v)continue;const b=document.createElement('button');b.className='galleryitem';b.innerHTML='<img alt="" src="'+picture(card,180)+'"><span class="kicker">'+dateLabel(card.date,{month:'short',day:'numeric',year:'numeric'})+'</span><strong></strong>';const rarity=edition(card.art);if(rarity)b.querySelector('.kicker').append(' · '+rarity);b.querySelector('strong').textContent=v.quote;b.onclick=()=>showCard(card);gallery.append(b)}}
+const galleryCards=new WeakMap();
+const pendingPrints=new Set();
+let galleryFrame=0;
+function paintNextGalleryImage(){
+ const img=pendingPrints.values().next().value;
+ if(img){
+  pendingPrints.delete(img);
+  renderCardImage(img,galleryCards.get(img));
+ }
+ galleryFrame=pendingPrints.size?requestAnimationFrame(paintNextGalleryImage):0;
+}
+const gallerySizes=new ResizeObserver(entries=>{
+ for(const {target} of entries){
+  if(target.isConnected && target.clientWidth)pendingPrints.add(target);
+ }
+ if(!galleryFrame&&pendingPrints.size)galleryFrame=requestAnimationFrame(paintNextGalleryImage);
+});
+const galleryVisibility=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+  if(isIntersecting)gallerySizes.observe(target);
+  else {gallerySizes.unobserve(target);pendingPrints.delete(target)}
+ }
+},{rootMargin:'200px 0px'});
+function renderGallery(){const gallery=$('gallery'),cards=records();galleryVisibility.disconnect();gallerySizes.disconnect();pendingPrints.clear();gallery.replaceChildren();gallery.className=cards.length?'grid':'';if(!cards.length){gallery.innerHTML='<div class="empty">'+icon('layers')+'<h2>Your collection begins with a sit.</h2><p>Complete a meditation to keep your first illustrated verse.</p><a href="#practice" class="primary">Go to daily practice</a></div>';return}
+ for(const card of cards){const v=VERSES.find(v=>v.verse===card.verse);if(!v)continue;const b=document.createElement('button');b.className='galleryitem';b.innerHTML='<img alt="" decoding="async"><span class="kicker">'+dateLabel(card.date,{month:'short',day:'numeric',year:'numeric'})+'</span><strong></strong>';const rarity=edition(card.art);if(rarity)b.querySelector('.kicker').append(' · '+rarity);b.querySelector('strong').textContent=v.quote;b.onclick=()=>showCard(card);gallery.append(b);
+  const img=b.querySelector('img');galleryCards.set(img,card);galleryVisibility.observe(img);
+ }}
 function route(){const collection=location.hash==='#collection';$('collection').hidden=!collection;$('practice').hidden=collection;$('collectionLink').setAttribute('aria-current',collection?'page':'false');$('practiceLink').setAttribute('aria-current',collection?'false':'page')}
 window.addEventListener('hashchange',route);
 window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix)){active=read('timer');duration=read('duration',10);renderTimer();renderJournal();tick()}});

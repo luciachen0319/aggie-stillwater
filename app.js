@@ -60,21 +60,21 @@ function edition(art){
  if(art===archivedZachry||art===aggiePark)return 'Rare campus print';
  return '';
 }
+const wallpaperWidth=1440;
 const thumbs=new Map();
-function picture(card,width){
+function picture(card,width,height=width*2){
+ const thumbnail=width===180&&height===360;
  if(card.art<4||card.art===archivedZachry)return artPath(card.art);
  const key=card.art===aggiePark?'campus-park':card.art+'/'+card.seed;
- if(width===180&&thumbs.has(key))return thumbs.get(key);
+ if(thumbnail&&thumbs.has(key))return thumbs.get(key);
  const studio=card.art>=firstStudio&&card.art<stillTide;
- const print=card.art===aggiePark?window.makeParkPrint(width):studio?window.makeStudioPrint(card.art-firstStudio,card.seed,width)
-   :window.makeCoastPrint(card.art===stillTide?0:card.art-4,card.seed,width);
- const src=print.toDataURL('image/jpeg',.94);
- if(width===180){if(thumbs.size>=120)thumbs.delete(thumbs.keys().next().value);thumbs.set(key,src)}
+ const print=card.art===aggiePark?window.makeParkPrint(width):studio?window.makeStudioPrint(card.art-firstStudio,card.seed,width,height)
+   :window.makeCoastPrint(card.art===stillTide?0:card.art-4,card.seed,width,height);
+ const src=width===wallpaperWidth&&height===width*2?print.toDataURL('image/png'):print.toDataURL('image/jpeg',.96);
+ if(thumbnail){if(thumbs.size>=120)thumbs.delete(thumbs.keys().next().value);thumbs.set(key,src)}
  return src;
 }
-let previewImage;
 function dailyPreview(date) {
- if (previewImage?.date === date) return previewImage;
  let preview = read('preview');
  if (preview?.date !== date) {
   const sceneCount = stillTide - firstStudio;
@@ -82,10 +82,21 @@ function dailyPreview(date) {
   preview = {date, art, seed: crypto.getRandomValues(new Uint32Array(1))[0]};
   write('preview', preview);
  }
- const canvas = window.makeStudioPrint(preview.art - firstStudio, preview.seed, 660, 480);
- previewImage = {date, src: canvas.toDataURL('image/jpeg', .94), alt: artwork[preview.art][1]};
- return previewImage;
+ return preview;
 }
+const artbox=$('heroArt').parentElement;
+let heroCard=null,heroKey='';
+function renderHero(){
+ if(!heroCard||!artbox.clientWidth||!artbox.clientHeight)return;
+ const density=Math.min(window.devicePixelRatio||1,2048/Math.max(artbox.clientWidth,artbox.clientHeight));
+ const width=Math.round(artbox.clientWidth*density),height=Math.round(artbox.clientHeight*density);
+ const key=[heroCard.art,heroCard.seed,width,height].join('/');
+ if(key===heroKey)return;
+ $('heroArt').src=picture(heroCard,width,height);
+ $('heroArt').alt=artwork[heroCard.art][1];
+ heroKey=key;
+}
+new ResizeObserver(renderHero).observe(artbox);
 const presets=[5,10,15,20];let duration=read('duration',10),active=read('timer'),interval=null,audioCtx=null,displayedDay='';
 if(!Number.isInteger(duration)||duration<1||duration>180)duration=10;
 const journalDay=()=>dateKey();
@@ -117,8 +128,7 @@ function complete(sit){const key=dateKey(new Date(sit.deadline));let card=read('
  active=null;write('timer',null);if($('endDialog').open)$('endDialog').close();renderTimer();renderJournal();chime();$('announce').textContent='Session complete. Your daily card is ready.';showCard(card)}
 function tick(){if(displayedDay!==journalDay())renderJournal();if(active?.deadline&&remaining()<=0){const saved=read('timer');if(saved?.deadline===active.deadline)complete(saved);else{active=saved;renderTimer()}}else timerDisplay()}
 function renderJournal(){const key=journalDay();displayedDay=key;const card=read('day.'+key);$('today').innerHTML=icon('calendar')+dateLabel(key,{weekday:'short',month:'short',day:'numeric',year:'numeric'});$('today').dateTime=key;
- const hero=card?{src:picture(card,180),alt:artwork[card.art][1]}:dailyPreview(key);
- $('heroArt').src=hero.src;$('heroArt').alt=hero.alt;$('cardStatus').innerHTML=card?icon('check')+' COLLECTED TODAY':icon('lock')+' AWAITS YOUR PRACTICE';
+ heroCard=card||dailyPreview(key);renderHero();$('cardStatus').innerHTML=card?icon('check')+' COLLECTED TODAY':icon('lock')+' AWAITS YOUR PRACTICE';
  $('openToday').hidden=!card;$('cardSub').hidden=!!card;$('openToday').onclick=()=>showCard(card);
  const monday=dateFrom(key);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);let doneCount=0;$('week').replaceChildren();
  for(let i=0;i<7;i++){const day=new Date(monday);day.setDate(day.getDate()+i);const k=dateKey(day),done=!!read('day.'+k);if(done)doneCount++;const node=document.createElement('div');node.className='day'+(k===key?' today':'')+(done?' done':'');node.setAttribute('aria-label',dateLabel(k,{weekday:'long',month:'long',day:'numeric'})+(done?', completed':k===key?', today':''));node.innerHTML='<span>'+dateLabel(k,{weekday:'short'})+'</span><b>'+(done?icon('check'):day.getDate())+'</b>';$('week').append(node)}
@@ -139,7 +149,7 @@ $('reveal').addEventListener('close',()=>{surf?.destroy();surf=null});
 $('wallPause').onclick=()=>surf?.toggle();
 function showCard(card){
  if(!card)return;
- revealCard=card;revealImage=picture(card,1080);
+ revealCard=card;revealImage=picture(card,wallpaperWidth);
  $('edition').textContent=edition(card.art);
  $('wallArt').alt=artwork[card.art][1];$('wallArt').src=revealImage;
  $('wallSave').disabled=false;$('wallStatus').textContent='';
@@ -158,7 +168,7 @@ $('wallArt').addEventListener('touchend',e=>{const t=e.changedTouches[0];if(t.cl
 $('wallSave').onclick=async()=>{
  const card=revealCard; $('wallSave').disabled=true;
  try{
-  const blob=await window.prepareWallpaper(revealImage);
+  const blob=await window.prepareWallpaper(revealImage,wallpaperWidth);
   if(card===revealCard){window.downloadShareCard(blob,'Stillwater-wallpaper-'+(card.finished||card.date)+'.png');$('wallStatus').textContent='Wallpaper ready to save.'}
  }catch{if(card===revealCard)$('wallStatus').textContent='Could not save. Try again.'}
  finally{if(card===revealCard)$('wallSave').disabled=false}

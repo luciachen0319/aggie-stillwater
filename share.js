@@ -189,12 +189,16 @@
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
-  async function prepareWallpaper(src) {
+  async function prepareWallpaper(src,width=1440) {
     const image=await artwork(src);
     if(!image)throw new Error("Artwork unavailable");
     const canvas=document.createElement("canvas");
-    canvas.width=WIDTH; canvas.height=HEIGHT;
-    drawLandscape(canvas.getContext("2d"),image,0,HEIGHT);
+    canvas.width=width; canvas.height=width*2;
+    const ctx=canvas.getContext('2d');
+    ctx.imageSmoothingQuality='high';
+    const scale=Math.max(width/image.naturalWidth,canvas.height/image.naturalHeight);
+    const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+    ctx.drawImage(image,(width-w)/2,(canvas.height-h)/2,w,h);
     return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("PNG unavailable")),"image/png"));
   }
   Object.assign(window, {cardQR, prepareShareCard, prepareWallpaper, downloadShareCard});

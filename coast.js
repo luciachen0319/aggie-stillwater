@@ -173,7 +173,7 @@ function beachObject(ctx,p,type,coastX){
 }
 function random(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const TAU=2*Math.PI;
-function scene(seed,draw){const cv=createCanvas(W,H),g=cv.getContext('2d'),r=random(seed),bet=(a,b)=>a+(b-a)*r(),pick=a=>a[Math.floor(r()*a.length)];
+function scene(g,seed,draw){const r=random(seed),bet=(a,b)=>a+(b-a)*r(),pick=a=>a[Math.floor(r()*a.length)];
 function path(points,col,stroke=false,w=1){g.beginPath();for(let j=0;j<points.length;j++)j?g.lineTo(...points[j]):g.moveTo(...points[j]);if(stroke){g.strokeStyle=col;g.lineWidth=w;g.stroke()}else{g.closePath();g.fillStyle=col;g.fill()}}
 function oval(x,y,rx,ry,col,rot=0){g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,rot,0,TAU);g.fill()}
 function line(x,y,X,Y,col,w=1){path([[x,y],[X,Y]],col,true,w)}
@@ -181,7 +181,7 @@ function fill(col){g.fillStyle=col;g.fillRect(0,0,W,H)}
 function gradient(x,y,X,Y,stops){let f=g.createLinearGradient(x,y,X,Y);stops.forEach((s,i)=>f.addColorStop(i/(stops.length-1),s));return f}
 function leaf(x,y,len,width,angle,col){g.save();g.translate(x,y);g.rotate(angle);g.beginPath();g.moveTo(0,0);g.bezierCurveTo(len*.27,-width,len*.79,-width*.35,len,0);g.bezierCurveTo(len*.47,width*.49,len*.13,width*.62,0,0);g.fillStyle=col;g.fill();g.restore()}
 draw({g,r,bet,pick,path,oval,line,fill,gradient,leaf});
-g.fillStyle=g.createPattern(paper,'repeat');g.fillRect(0,0,W,H);return cv}
+g.fillStyle=g.createPattern(paper,'repeat');g.fillRect(0,0,W,H);}
 const paper=createCanvas(164,139),paperCtx=paper.getContext('2d'),paperImage=paperCtx.createImageData(164,139);
 const grain=random(1939);
 for(let i=0;i<paperImage.data.length;i+=4){
@@ -520,27 +520,45 @@ function portraitFrame(subject,width,seed){
  return Math.max(0,Math.min(W-width,offset));
 }
 function render(canvas,p,v,card,finish=defaultFinish(card.scene)){
- const subject={left:W,right:0};
- const art=scene(card.seed,ctx=>{
-  ctx.subject=(x,y,radius)=>{
-   const m=ctx.g.getTransform();
-   const center=m.a*x+m.c*y+m.e, span=radius*Math.hypot(m.a,m.c);
-   subject.left=Math.min(subject.left,Math.max(0,center-span));
-   subject.right=Math.max(subject.right,Math.min(W,center+span));
-  };
-  ctx.tx={key:treatments[card.scene][finish.index][0],r:random(finish.seed)};ctx.g.save();if(card.flip){ctx.g.translate(W,0);ctx.g.scale(-1,1)}const light=card.flip?{...v,angle:(540-v.angle)%360}:v;painters[card.scene](ctx,p,light,card.type);ctx.g.restore()});
- materialInk(art.getContext('2d'),finish.seed,finish.stock);
- const output=canvas.getContext('2d');
- if(canvas.width/canvas.height<W/H){
-  const cropWidth=H*canvas.width/canvas.height;
-  const left=portraitFrame(subject,cropWidth,card.seed);
-  output.drawImage(art,left,0,cropWidth,H,0,0,canvas.width,canvas.height);
- } else output.drawImage(art,0,0,canvas.width,canvas.height)
+ const g=canvas.getContext('2d');
+ const scale=Math.max(canvas.width/W,canvas.height/H);
+ const visibleWidth=canvas.width/scale, visibleHeight=canvas.height/scale;
+ function paint(context,subject) {
+  scene(context,card.seed,ctx=>{
+   ctx.subject=subject;
+   ctx.tx={key:treatments[card.scene][finish.index][0],r:random(finish.seed)};
+   context.save();
+   if(card.flip){context.translate(W,0);context.scale(-1,1)}
+   const light=card.flip?{...v,angle:(540-v.angle)%360}:v;
+   painters[card.scene](ctx,p,light,card.type);
+   context.restore();
+  });
+ }
+ let left=0;
+ if(visibleWidth<W-.01) {
+  // Locate the print's subjects in scene coordinates before drawing at device resolution.
+  const probe=createCanvas(1,1).getContext('2d'),bounds={left:W,right:0};
+  paint(probe,(x,y,radius)=>{
+   const m=probe.getTransform(),center=m.a*x+m.c*y+m.e,span=radius*Math.hypot(m.a,m.c);
+   bounds.left=Math.min(bounds.left,Math.max(0,center-span));
+   bounds.right=Math.max(bounds.right,Math.min(W,center+span));
+  });
+  left=portraitFrame(bounds,visibleWidth,card.seed);
+ }
+ g.save();
+ g.scale(scale,scale);
+ g.translate(-left,-(H-visibleHeight)*.46);
+ paint(g,()=>{});
+ materialInk(g,finish.seed,finish.stock);
+ g.restore();
 }
 // All three impressions are drawn in the same 400 x 560 print space.
-function tidalCameraLeft(canvas,view) {
-  const centers=[199,131,161];
-  return Math.max(0,centers[view]-canvas.width*280/canvas.height);
+function tidalFrame(canvas,view){
+ const scale=Math.max(canvas.height/560,canvas.width/400);
+ const w=canvas.width/scale,h=canvas.height/scale;
+ const left=Math.max(0,Math.min(400-w,[199,131,161][view]-w/2));
+ const top=Math.max(0,Math.min(560-h,245-h/2));
+ return {scale,left,top};
 }
 function drawTidalView(canvas, view, seed, dryShore=false) {
   const c = canvas.getContext('2d');
@@ -704,8 +722,8 @@ function drawTidalView(canvas, view, seed, dryShore=false) {
     oval(7,-19,2.6,2.2,ink);shape([[8,-20],[17,-19.4],[8,-18.3]],ink);
     shape([[-7,-12],[-14,-13],[-7,-9]],ink);mark(-6,-12,6,-1,slate,1);c.restore();
   }
-  c.save(); const scale=canvas.height/560; c.scale(scale,scale);
-  c.translate(-tidalCameraLeft(canvas,view),0);
+  c.save(); const frame=tidalFrame(canvas,view); c.scale(frame.scale,frame.scale);
+  c.translate(-frame.left,-frame.top);
   [lowTide,dusk,rain][view]();
   c.fillStyle=c.createPattern(paper,'repeat'); c.fillRect(0,0,400,560);
   c.restore();
@@ -713,8 +731,8 @@ function drawTidalView(canvas, view, seed, dryShore=false) {
 }
 // Reuse the same ink plates for the live shoreline and the saved print.
 function surfPainter(canvas, seed) {
-  const ctx=canvas.getContext('2d'), scale=canvas.height/560;
-  const left=tidalCameraLeft(canvas,0)-3, right=left+canvas.width/scale+6;
+  const ctx=canvas.getContext('2d'), frame=tidalFrame(canvas,0), scale=frame.scale;
+  const left=frame.left-3, right=left+canvas.width/scale+6;
   const p=palettes.find(row=>row.name==='Indigo Saffron');
   const [,blue,mist]=p.water, cream=mix(mist,p.petal[1],.65);
   const mixColor=mix(mist,blue,.43);
@@ -743,7 +761,7 @@ function surfPainter(canvas, seed) {
     ctx.lineTo(right+2,-2);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
   }
   return function paint(time,speed) {
-    ctx.save();ctx.setTransform(scale,0,0,scale,-tidalCameraLeft(canvas,0)*scale,0);
+    ctx.save();ctx.setTransform(scale,0,0,scale,-frame.left*scale,-frame.top*scale);
     const energy=(speed-.5)/1.3, amplitude=9+energy*15, run=Math.sin(time);
     const foam=(2+energy*9)*(1+.55*(.5+.5*run));
     const sway=x=>amplitude*(.69*run+.31*Math.sin(time-x/48))+1.6*Math.sin(x/9+time*.82);
@@ -784,7 +802,9 @@ function surfPainter(canvas, seed) {
 }
 function shoreMotion(canvas, seed, onState) {
   const media=matchMedia('(prefers-reduced-motion: reduce)');
-  canvas.width=560;canvas.height=1120;
+  const rect=canvas.getBoundingClientRect(), density=window.devicePixelRatio||1;
+  canvas.width=Math.min(1440,Math.max(560,Math.ceil(Math.max(rect.width,rect.height/2)*density)));
+  canvas.height=canvas.width*2;
   const dry=createCanvas(canvas.width,canvas.height);
   drawTidalView(dry,0,seed,true);
   const ctx=canvas.getContext('2d'), water=surfPainter(canvas,seed);
@@ -1021,7 +1041,7 @@ window.makeStudioPrint=function(scene,seed,width,height=width*2){
 };
 window.makeParkPrint=makeParkPrint;
 window.shoreMotion=shoreMotion;
-window.makeCoastPrint=function(view,seed,width=1080){
- const canvas=createCanvas(width,Math.round(width*2));drawTidalView(canvas,view,seed);return canvas;
+window.makeCoastPrint=function(view,seed,width=1080,height=width*2){
+ const canvas=createCanvas(width,height);drawTidalView(canvas,view,seed);return canvas;
 };
 })();

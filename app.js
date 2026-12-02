@@ -104,9 +104,16 @@ const presets=[5,10,15,20];let duration=read('duration',10),active=read('timer')
 if(!Number.isInteger(duration)||duration<1||duration>180)duration=10;
 const journalDay=()=>dateKey();
 function remaining(){return active?Math.max(0,active.deadline?active.deadline-Date.now():active.left):duration*60000}
-function timerDisplay(){let ms=remaining(),sec=Math.ceil(ms/1000);$('digits').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');$('progress').style.strokeDasharray=(100*ms/((active?.minutes??duration)*60000))+' 100';
- $('phase').textContent=active?(active.deadline?'SITTING':'PAUSED'):'MINUTES'}
-function renderTimer(){timerDisplay();$('choices').hidden=!!active;$('end').hidden=!active;$('begin').innerHTML=active?(active.deadline?icon('pause')+'Pause':icon('play')+'Resume'):icon('play')+'Begin session';
+function timerDisplay(){
+ const ms=remaining(),sec=Math.ceil(ms/1000);
+ $('digits').textContent=active?Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'):duration;
+ $('progress').style.strokeDasharray=(100*ms/((active?.minutes??duration)*60000))+' 100';
+ $('phase').textContent=active?(active.deadline?'Sitting':'Paused'):'min';
+}
+function renderTimer(){
+ document.body.classList.toggle('sitting',!!active);
+ timerDisplay();$('choices').hidden=!!active;$('end').hidden=!active;
+ $('begin').innerHTML=active?(active.deadline?icon('pause')+'Pause':icon('play')+'Resume'):icon('play')+'Begin sitting';
  document.querySelectorAll('[data-min]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.min)===duration));$('custom').setAttribute('aria-pressed',!presets.includes(duration));$('custom').querySelector('span').textContent=presets.includes(duration)?'Custom':duration+' min';$('bell').checked=read('bell',true)}
 function setDuration(n){duration=n;write('duration',n);renderTimer()}
 document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>setDuration(Number(b.dataset.min)));
@@ -131,8 +138,9 @@ function complete(sit){const key=dateKey(new Date(sit.deadline));let card=read('
  }
  active=null;write('timer',null);if($('endDialog').open)$('endDialog').close();renderTimer();renderJournal();chime();$('announce').textContent='Session complete. Your daily card is ready.';showCard(card)}
 function tick(){if(displayedDay!==journalDay())renderJournal();if(active?.deadline&&remaining()<=0){const saved=read('timer');if(saved?.deadline===active.deadline)complete(saved);else{active=saved;renderTimer()}}else timerDisplay()}
-function renderJournal(){const key=journalDay();displayedDay=key;const card=read('day.'+key);$('today').innerHTML=icon('calendar')+dateLabel(key,{weekday:'short',month:'short',day:'numeric',year:'numeric'});$('today').dateTime=key;
- heroCard=card||dailyPreview(key);renderHero();$('cardStatus').innerHTML=card?icon('check')+' COLLECTED TODAY':icon('lock')+' AWAITS YOUR PRACTICE';
+function renderJournal(){const key=journalDay();displayedDay=key;const card=read('day.'+key);$('today').textContent=dateLabel(key,{weekday:'long',month:'long',day:'numeric'});$('today').classList.toggle('stamped',!!card);$('today').dateTime=key;
+ heroCard=card||dailyPreview(key);renderHero();$('cardStatus').textContent=card?'Latest print':'Daily print preview';
+ $('printTitle').textContent=printName(heroCard.art);
  $('openToday').hidden=!card;$('cardSub').hidden=!!card;$('openToday').onclick=()=>showCard(card);
  const monday=dateFrom(key);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);let doneCount=0;$('week').replaceChildren();
  for(let i=0;i<7;i++){const day=new Date(monday);day.setDate(day.getDate()+i);const k=dateKey(day),done=!!read('day.'+k);if(done)doneCount++;const node=document.createElement('div');node.className='day'+(k===key?' today':'')+(done?' done':'');node.setAttribute('aria-label',dateLabel(k,{weekday:'long',month:'long',day:'numeric'})+(done?', completed':k===key?', today':''));node.innerHTML='<span>'+dateLabel(k,{weekday:'short'})+'</span><b>'+(done?icon('check'):day.getDate())+'</b>';$('week').append(node)}
@@ -160,18 +168,42 @@ const galleryVisibility=new IntersectionObserver(entries=>{
   else {gallerySizes.unobserve(target);pendingPrints.delete(target)}
  }
 },{rootMargin:'200px 0px'});
-function renderGallery(){const gallery=$('gallery'),cards=records();galleryVisibility.disconnect();gallerySizes.disconnect();pendingPrints.clear();gallery.replaceChildren();gallery.className=cards.length?'grid':'';if(!cards.length){gallery.innerHTML='<div class="empty">'+icon('layers')+'<h2>Your collection begins with a sit.</h2><p>Complete a meditation to keep your first illustrated verse.</p><a href="#practice" class="primary">Go to daily practice</a></div>';return}
- for(const card of cards){const v=VERSES.find(v=>v.verse===card.verse);if(!v)continue;const b=document.createElement('button');b.className='galleryitem';b.innerHTML='<img alt="" decoding="async"><span class="kicker">'+dateLabel(card.date,{month:'short',day:'numeric',year:'numeric'})+'</span><strong></strong>';const rarity=edition(card.art,card.coastPalette);if(rarity)b.querySelector('.kicker').append(' · '+rarity);b.querySelector('strong').textContent=v.quote;b.onclick=()=>showCard(card);gallery.append(b);
-  const img=b.querySelector('img');galleryCards.set(img,card);galleryVisibility.observe(img);
- }}
+function printName(art){
+ if(art<4)return ['River','Moon','Garden','Lotus'][art];
+ if(art===archivedZachry)return 'After the last class';
+ if(art===aggiePark)return 'Across the water';
+ return artwork[art][0];
+}
+function renderGallery(){
+ const gallery=$('gallery'),cards=records();
+ galleryVisibility.disconnect();gallerySizes.disconnect();pendingPrints.clear();gallery.replaceChildren();
+ if(!cards.length){
+  gallery.innerHTML='<div class="empty"><h2>Your collection begins with a sit.</h2><a href="#practice" class="primary">Go to practice →</a></div>';
+  return;
+ }
+ let date='',grid;
+ for(const card of cards){
+  if(card.date!==date){
+   date=card.date;
+   const section=document.createElement('section'),heading=document.createElement('h2');
+   heading.textContent=dateLabel(date,{month:'long',day:'numeric',year:'numeric'});
+   grid=document.createElement('div');grid.className='printGrid';
+   section.className='galleryDay';section.append(heading,grid);gallery.append(section);
+  }
+  const button=document.createElement('button');
+  button.className='galleryitem';
+  const img=document.createElement('img');img.alt='';img.decoding='async';
+  const title=document.createElement('strong');title.textContent=printName(card.art);
+  const meta=document.createElement('span');meta.className='printMeta';
+  meta.textContent=[card.minutes+' min',edition(card.art,card.coastPalette)].filter(Boolean).join(' · ');
+  button.append(img,title,meta);button.onclick=()=>showCard(card);grid.append(button);
+  galleryCards.set(img,card);galleryVisibility.observe(img);
+ }
+}
 function route(){const collection=location.hash==='#collection';$('collection').hidden=!collection;$('practice').hidden=collection;$('collectionLink').setAttribute('aria-current',collection?'page':'false');$('practiceLink').setAttribute('aria-current',collection?'false':'page')}
 window.addEventListener('hashchange',route);
 window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix)){active=read('timer');duration=read('duration',10);renderTimer();renderJournal();tick()}});
-let view=null,blob=null,back=false,swipe=null;
-function flip(){back=!back;$('cardFront').hidden=back;$('cardBack').hidden=!back;$('flip').textContent=back?'Return to verse':'Swipe or tap to read the reflection';$('flip').setAttribute('aria-expanded',String(back))}
-$('flip').onclick=flip;$('face').addEventListener('touchstart',e=>{const t=e.touches[0];swipe=[t.clientX,t.clientY]},{passive:true});
-$('face').addEventListener('touchend',e=>{if(!swipe)return;const t=e.changedTouches[0],dx=t.clientX-swipe[0],dy=t.clientY-swipe[1];swipe=null;if(dx>38||dy>38)flip()},{passive:true});
-$('face').onkeydown=e=>{if(['ArrowRight','ArrowDown','ArrowLeft'].includes(e.key)){e.preventDefault();flip()}};
+let view=null,blob=null;
 const hostedURL='https://luciachen0319.github.io/aggie-stillwater/';
 let revealCard=null, revealImage='', surf=null;
 $('reveal').addEventListener('close',()=>{surf?.destroy();surf=null});
@@ -179,6 +211,9 @@ $('wallPause').onclick=()=>surf?.toggle();
 function showCard(card){
  if(!card)return;
  revealCard=card;revealImage=picture(card,wallpaperWidth);
+ const verse=VERSES.find(item=>item.verse===card.verse);
+ $('wallQuote').textContent='“'+verse.quote+'”';
+ $('wallCite').textContent='Dhammapada · Verse '+verse.verse;
  $('edition').textContent=edition(card.art,card.coastPalette);
  $('wallArt').alt=artwork[card.art][1];$('wallArt').src=revealImage;
  $('wallSave').disabled=false;$('wallStatus').textContent='';
@@ -190,10 +225,19 @@ function showCard(card){
   surf.setSpeed(.5+(card.seed%14)/10);
  }
 }
-$('readVerse').onclick=()=>{$('reveal').close();openVerse(revealCard,revealImage)};
-let startY=0,startX=0;
-$('wallArt').addEventListener('touchstart',e=>{startY=e.touches[0].clientY;startX=e.touches[0].clientX},{passive:true});
-$('wallArt').addEventListener('touchend',e=>{const t=e.changedTouches[0];if(t.clientY-startY>48||t.clientX-startX>48)$('readVerse').click()},{passive:true});
+$('readVerse').onclick=()=>openVerse(revealCard,revealImage);
+let touchOrigin=null;
+$('reveal').addEventListener('touchstart',event=>{
+ if(event.target.closest('button')||event.touches.length!==1){touchOrigin=null;return}
+ const {clientX,clientY}=event.touches[0];touchOrigin={clientX,clientY};
+},{passive:true});
+$('reveal').addEventListener('touchend',event=>{
+ if(!touchOrigin)return;
+ const touch=event.changedTouches[0],dx=touch.clientX-touchOrigin.clientX,dy=touch.clientY-touchOrigin.clientY;
+ touchOrigin=null;
+ if(Math.abs(dy)>48||dx>48)$('readVerse').click();
+},{passive:true});
+$('reveal').addEventListener('touchcancel',()=>{touchOrigin=null});
 $('wallSave').onclick=async()=>{
  const card=revealCard; $('wallSave').disabled=true;
  try{
@@ -204,8 +248,12 @@ $('wallSave').onclick=async()=>{
 };
 async function openVerse(card,src){view=card;const v=VERSES.find(v=>v.verse===card.verse),a=artwork[card.art],key=card.date;
  const url=hostedURL;
- $('resultArt').src=src;$('resultArt').alt=a[1];$('face').style.setProperty('--card-paper',a[2]);$('face').style.setProperty('--card-ink',a[3]);$('resultDate').textContent=dateLabel(key,{month:'long',day:'numeric',year:'numeric'});$('quote').textContent='“'+v.quote+'”';$('cite').textContent='Dhammapada · Verse '+v.verse;$('reflection').textContent=v.reflection;$('source').href=VERSE_SOURCE;$('source').textContent='Dhammapada, verse '+v.verse+' · '+TRANSLATOR+' ↗';
- back=true;flip();$('shareStatus').textContent='';blob=null;$('save').disabled=true;$('share').disabled=true;if(!$('result').open)$('result').showModal();
+ $('resultDate').textContent=dateLabel(key,{month:'long',day:'numeric',year:'numeric'});$('resultDate').dateTime=key;
+ $('quote').textContent='“'+v.quote+'”';$('cite').textContent='Dhammapada · Verse '+v.verse;
+ $('reflection').textContent=v.reflection;$('source').href=VERSE_SOURCE;
+ $('source').textContent='Dhammapada, verse '+v.verse+' · '+TRANSLATOR+' ↗';
+ $('shareStatus').textContent='';blob=null;$('save').disabled=true;$('share').disabled=true;
+ if(!$('result').open)$('result').showModal();$('result').scrollTop=0;
  try{$('qr').replaceChildren(window.cardQR(url));const png=await window.prepareShareCard({quote:v.quote,verse:v.verse,dateLabel:$('resultDate').textContent,artUrl:src,url,palette:{paper:a[2],ink:a[3],accent:a[4]},minutes:card.minutes});if(view===card){blob=png;$('save').disabled=false;$('share').disabled=false}}catch{$('shareStatus').textContent='The share image could not be prepared. Close and reopen the card to retry.'}}
 function filename(){return 'Stillwater-'+(view.finished||view.date)+'.png'}
 $('save').onclick=()=>{if(blob){window.downloadShareCard(blob,filename());$('shareStatus').textContent='Your card is ready to save.'}};

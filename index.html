@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f6ef"><meta name="description" content="A daily meditation timer and collection of illustrated Buddhist reflections from Texas A&M Zen Buddhist Student Association."><title>Stillwater · Daily meditation</title>
-<link rel="icon" href="mark.svg?v=exhibition" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=settling-guide">
+<link rel="icon" href="mark.svg?v=exhibition" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=short-cues">
 <script defer src="verses.js?v=zen-anthology"></script><script defer src="qr.js"></script><script defer src="share.js?v=zen-anthology"></script><script defer src="coast.js?v=peeling-breakers"></script><script defer src="app.js?v=settling-guide"></script></head>
 <body><a href="#main" class="skip">Skip to practice</a><header><div class="bar"><a href="#practice" class="brand"><img src="mark.svg?v=exhibition" alt="">Stillwater</a><nav aria-label="Main navigation"><a id="practiceLink" href="#practice">Practice</a><a id="collectionLink" href="#collection">My cards</a></nav></div></header>
 <main id="main">
@@ -14,9 +14,11 @@
         <div class="readout"><span id="digits" role="timer" aria-label="Time remaining">10</span><span id="phase">min</span></div>
       </div>
       <div id="settlingGuide" hidden tabindex="-1" aria-label="Before you sit" aria-describedby="settlingCues">
-        <div id="settlingCues"><p>Set your glasses aside if you like.</p>
-        <p>Breathe in without counting. On each slow exhale, count silently from one, up to ten if comfortable.</p>
-        <p>Breathe in when you need to. If your mind wanders, start at one on the next exhale.</p></div>
+        <div id="settlingCues">
+          <p>Glasses off if you like. Breathe in.</p>
+          <p>Exhale slowly. Count to ten or fewer.</p>
+          <p>Mind wandering? Begin again at one.</p>
+        </div>
       </div>
       <div id="choices" role="group" aria-label="Session duration"><button data-min="5">5 min</button><button data-min="10">10 min</button><button data-min="15">15 min</button><button data-min="20">20 min</button><button id="custom" aria-label="Set custom duration"><i data-icon="sliders"></i><span>Custom</span></button></div>
 <div class="actions"><button id="begin" class="primary"><i data-icon="play"></i>Begin sitting</button><button id="skipGuide" class="primary" hidden>Start now</button><button id="end" class="secondary" hidden>End sit</button></div>

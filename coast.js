@@ -141,14 +141,46 @@ function surface(g,p,v,clearing,kind){
  }
  g.fillStyle=ramp;g.fillRect(0,0,W,H);reflectedLight(g,W,H,p,v,clearing===undefined?.49:clearing/W,clearing===undefined?.50:.38,kind||(clearing===undefined?'pond':'bamboo'))
 }
-function birds({g},x,y,k,p){
- g.save();g.translate(x,y);g.strokeStyle=p.water[0];g.lineWidth=2.8;
- for(let i=0;i<k;i++){let xx=i*33,yy=-i*9+8*Math.sin(i),s=17-i*2;
- g.beginPath();g.moveTo(xx-s,yy-5);g.quadraticCurveTo(xx-s*.35,yy-4,xx,yy+2);g.quadraticCurveTo(xx+s*.4,yy-6,xx+s,yy-4);g.stroke()}g.restore()
+// Each silhouette is cut as one wing shape. The two body inks come from the scene.
+function flyingBird(g,x,y,span,bank,lift,ink,light){
+ g.save();
+ g.translate(x,y);g.rotate(bank);g.scale(span/16,span/16);
+ g.fillStyle=ink;
+ g.beginPath();
+ g.moveTo(-16,-6*lift);
+ g.quadraticCurveTo(-10,-5*lift-1,-7,-5*lift-.6);
+ g.quadraticCurveTo(-3,-3.5,0,-.7);
+ g.quadraticCurveTo(4,-3.6,7,-4.6*lift);
+ g.quadraticCurveTo(11,-4.1*lift,16,-2.8*lift);
+ g.quadraticCurveTo(11,-2.8*lift,7.4,-2.2*lift);
+ g.quadraticCurveTo(4,-.5,1.2,1.8);
+ g.lineTo(-1.4,1.7);
+ g.quadraticCurveTo(-5,-.8,-7.6,-2.5*lift);
+ g.quadraticCurveTo(-11,-3.1*lift,-16,-6*lift);
+ g.fill();
+ // Head, breast and tapering tail lean along the flight direction.
+ g.beginPath();g.moveTo(-2.8,3.7);
+ g.quadraticCurveTo(-1.9,1.8,-2,-.1);
+ g.quadraticCurveTo(-1.5,-2.1,.5,-2);
+ g.quadraticCurveTo(1.5,-3.2,2.3,-2.7);
+ g.lineTo(3.3,-2.1);g.lineTo(2,-1.6);
+ g.quadraticCurveTo(1.4,1.3,-.6,2.1);
+ g.closePath();g.fill();
+ g.fillStyle=light;g.beginPath();g.moveTo(-1.8,.7);
+ g.quadraticCurveTo(-1.6,-1.8,.8,-1.7);
+ g.quadraticCurveTo(.1,-.2,-1.8,.7);g.fill();
+ g.restore();
 }
 function trailObject(ctx,p,type,x){
  const {g,bet,leaf,line,path}=ctx;
- if(type===2){ctx.subject(x-1,228,53);birds(ctx,x-35,228,3,p);return}
+ if(type===2){
+  ctx.subject(x-1,228,53);
+  const ink=p.water[0],light=mix(ink,p.water[2],.57);
+  for(const [dx,dy,span,bank,lift] of [[-35,0,17,-.11,1.5],[-2,-3,15,.12,.7],[31,-11,13,-.2,1.05]]){
+   flyingBird(g,x+dx,228+dy,span,bank,lift,ink,light);
+  }
+  return;
+ }
  if(type===1){for(let i=0;i<8;i++){let y=bet(540,795),xx=bet(435,620);ctx.subject(xx,y,46);leaf(xx,y,bet(17,45),bet(4,9),bet(-1.4,1.4),i%2?p.petal[0]:p.leaves[1])}return}
  for(let i=0;i<3;i++){const xx=340+i*41+bet(-8,8),yy=720-i*16,h=bet(52,109),w=h*.16;ctx.subject(xx,yy,w);
  path([[xx-w,yy],[xx-w*.8,yy-h*.4],[xx+w*.2,yy-h],[xx+w*.8,yy-h*.5],[xx+w,yy]],p.leaves[0]);
@@ -168,7 +200,24 @@ function beachObject(ctx,p,type,coastX){
  const {g,bet,path,line,oval}=ctx;const y=bet(320,502),x=coastX(y)-106;ctx.subject(x,y,74);
  g.save();g.translate(x,y);g.rotate(bet(-.2,.2));
  if(type===1){path([[-66,8],[-33,-1],[-43,-20],[-31,-13],[-20,-3],[27,-10],[62,-29],[52,-14],[71,-16],[39,-5],[-5,2],[-57,16]],p.leaves[0]);line(-52,9,33,-6,p.vein,2)}
- if(type===2){for(let j=0;j<3;j++){g.save();g.translate(j*37-33,j%2*26);line(0,2,0,13,p.line,1.7);line(4,1,7,12,p.line,1.7);oval(0,0,12,5.5,p.leaves[0],-.16);oval(8,-6,4.3,4.7,p.leaves[0]);path([[11,-7],[22,-6],[11,-4]],p.line);path([[-7,0],[-17,-4],[-11,3]],p.leaves[1]);g.restore()}}
+ if(type===2){
+  const ink=p.leaves[0],breast=mix(ink,p.vein,.48),wing=mix(ink,p.water[0],.62);
+  for(const [dx,dy,scale,tilt] of [[-33,0,1,-.09],[3,26,.91,.04],[41,-3,.84,-.05]]){
+   g.save();g.translate(dx,dy);g.scale(scale,scale);
+   line(1,2,-1,13,p.line,1.25);line(4,1,7,12,p.line,1.25);
+   g.rotate(tilt);g.fillStyle=ink;g.beginPath();
+   g.moveTo(-16,2);g.quadraticCurveTo(-9,-5,0,-4);
+   g.quadraticCurveTo(5,-4,6,-8);g.quadraticCurveTo(10,-12,13,-8);
+   g.lineTo(22,-7.8);g.lineTo(12,-6);g.quadraticCurveTo(11,1,5,4);
+   g.quadraticCurveTo(-2,8,-10,3);g.closePath();g.fill();
+   g.fillStyle=breast;g.beginPath();g.moveTo(10,-4);
+   g.quadraticCurveTo(8,3,1,4);g.quadraticCurveTo(7,5,10,-1);g.fill();
+   g.fillStyle=wing;g.beginPath();g.moveTo(4,-2);
+   g.quadraticCurveTo(-1,-6,-7,-3);g.lineTo(-16,1);
+   g.quadraticCurveTo(-8,.7,-4,1.2);g.quadraticCurveTo(1,1.6,4,-2);g.fill();
+   g.restore();
+  }
+ }
  g.restore()
 }
 function random(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -376,7 +425,13 @@ for(let i=0;i<730;i++){const d=rnd(),y=481+d*289,spread=(night?10:25)+d*59,x=sun
 function pine(x,y,s,seed){let r=rng(seed);line(x,y-2,x,y-s,p.tree,Math.max(1,s*.025));for(let j=0;j<10;j++){const frac=(j+1)/11,cy=y-s+s*frac*.84,w=s*.27*frac*(.82+r()*.22);poly([[x,cy-s*.19],[x+w*.52,cy-s*.05],[x+w,cy+s*(r()*.04)],[x+w*.2,cy+s*.012],[x,cy+s*.035],[x-w*.58,cy+s*.02],[x-w,cy+s*.008],[x-w*.35,cy-s*.075]],p.tree)}}
 function island(x,l,y,height,seed){let r=rng(seed);const yy=t=>y-Math.pow(Math.sin(Math.PI*t),.8)*height*(.58+.52*noise(t*11,seed));let ps=[];for(let j=0;j<=100;j++)ps.push([x+l*j/100,yy(j/100)]);ps.push([x+l,y+1],[x,y+1]);poly(ps,p.tree);for(let i=0;i<Math.floor(l/3.5);i++){const t=r(),sz=(10+r()*36)*Math.pow(Math.sin(Math.PI*t),.8);pine(x+t*l,yy(t)+1,sz,i+seed)}for(let i=0;i<130;i++){let t=r(),dy=r()*Math.sin(Math.PI*t)*14;c.globalAlpha=.24*(1-dy/22);line(x+t*l,y+4+dy,x+t*l+2+r()*11,y+4+dy,p.tree,1)}c.globalAlpha=1}
 island(-85,430,508,20,139);island(642,440,530,29,142);island(389,102,484,5,255);
-if(type===0){ctx.subject(303,155,48);for(const [x,y,s] of [[272,160,13],[310,145,9],[340,154,7]]){c.strokeStyle=p.ink;c.lineWidth=1.7;c.beginPath();c.moveTo(x-s,y-3);c.quadraticCurveTo(x-s*.5,y-5,x,y+2);c.quadraticCurveTo(x+s*.5,y-4,x+s,y-3);c.stroke()}}
+if(type===0){
+ ctx.subject(303,155,48);
+ const light=mix(p.ink,p.light,.60);
+ for(const [x,y,span,bank,lift] of [[272,160,13,.08,1.25],[310,145,9,-.16,1.55],[340,154,7,-.07,.64]]){
+  flyingBird(c,x,y,span,bank,lift,p.ink,light);
+ }
+}
 if(type===1){let x=bet(430,680),y=bet(575,652);ctx.subject(x,y,27);poly([[x-22,y],[x+26,y-1],[x+16,y+5],[x-15,y+6]],p.ink);line(x+3,y-2,x+3,y-47,p.ink,1.4);poly([[x+1,y-44],[x-18,y-6],[x+1,y-7]],colors.petal[1]);for(let i=0;i<8;i++){c.globalAlpha=.3;line(x-17+i*2,y+9+i*2,x+19-i,y+9+i*2,p.tree,1)}c.globalAlpha=1}
 // A foreground reed plate can be switched independently from the mountain block.
 rnd=rng(seed+867);const side=night?1:-1;const ox=night?970:44; if(type===2)ctx.subject(ox,H,106); c.save();c.translate(ox,H+6);c.scale(side,1);

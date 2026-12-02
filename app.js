@@ -71,16 +71,6 @@ function picture(card,width,height=width*2){
  const src=width===wallpaperWidth&&height===width*2?print.toDataURL('image/png'):print.toDataURL('image/jpeg',.96);
  return src;
 }
-function dailyPreview(date) {
- let preview = read('preview');
- if (preview?.date !== date) {
-  const sceneCount = stillTide - firstStudio;
-  const art = firstStudio + Math.floor(Math.random() * sceneCount);
-  preview = {date, art, seed: crypto.getRandomValues(new Uint32Array(1))[0]};
-  write('preview', preview);
- }
- return preview;
-}
 const artbox=$('heroArt').parentElement;
 let heroCard=null;
 function renderCardImage(img,card,box=img){
@@ -162,13 +152,25 @@ function complete(sit){const key=dateKey(new Date(sit.deadline));let card=read('
  }
  active=null;write('timer',null);if($('endDialog').open)$('endDialog').close();chime();renderTimer();renderJournal();$('announce').textContent='Session complete. Your daily card is ready.';showCard(card)}
 function tick(){if(displayedDay!==journalDay())renderJournal();if(active?.deadline&&remaining()<=0){const saved=read('timer');if(saved?.deadline===active.deadline)complete(saved);else{active=saved;renderTimer()}}else timerDisplay()}
-function renderJournal(){const key=journalDay();displayedDay=key;const card=read('day.'+key);$('today').textContent=dateLabel(key,{weekday:'long',month:'long',day:'numeric'});$('today').classList.toggle('stamped',!!card);$('today').dateTime=key;
- heroCard=card||dailyPreview(key);renderHero();$('cardStatus').textContent=card?'Latest print':'Daily print preview';
- $('printTitle').textContent=printName(heroCard.art);
- $('openToday').hidden=!card;$('cardSub').hidden=!!card;$('openToday').onclick=()=>showCard(card);
+function renderJournal(){
+ const key=journalDay(),cards=records();
+ displayedDay=key;
+ heroCard=cards[0]||null;
+ $('today').textContent=dateLabel(key,{weekday:'long',month:'long',day:'numeric'});
+ $('today').classList.toggle('stamped',heroCard?.date===key);
+ $('today').dateTime=key;
+ $('latestPrint').hidden=!heroCard;
+ $('firstSitNote').hidden=!!heroCard;
+ if(heroCard){
+  $('printDate').dateTime=heroCard.date;
+  $('printDate').textContent=dateLabel(heroCard.date,{month:'short',day:'numeric',year:'numeric'});
+  $('printTitle').textContent=printName(heroCard.art);
+  renderHero();
+ }
  const monday=dateFrom(key);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);let doneCount=0;$('week').replaceChildren();
  for(let i=0;i<7;i++){const day=new Date(monday);day.setDate(day.getDate()+i);const k=dateKey(day),done=!!read('day.'+k);if(done)doneCount++;const node=document.createElement('div');node.className='day'+(k===key?' today':'')+(done?' done':'');node.setAttribute('aria-label',dateLabel(k,{weekday:'long',month:'long',day:'numeric'})+(done?', completed':k===key?', today':''));node.innerHTML='<span>'+dateLabel(k,{weekday:'short'})+'</span><b>'+(done?icon('check'):day.getDate())+'</b>';$('week').append(node)}
- $('weekcount').textContent=doneCount+' of 7 days practiced';renderGallery()}
+ $('weekcount').textContent=doneCount+' of 7 days practiced';renderGallery(cards)}
+$('openToday').onclick=()=>showCard(heroCard);
 const galleryCards=new WeakMap();
 const pendingPrints=new Set();
 let galleryFrame=0;
@@ -198,8 +200,8 @@ function printName(art){
  if(art===aggiePark)return 'Across the water';
  return artwork[art][0];
 }
-function renderGallery(){
- const gallery=$('gallery'),cards=records();
+function renderGallery(cards){
+ const gallery=$('gallery');
  galleryVisibility.disconnect();gallerySizes.disconnect();pendingPrints.clear();gallery.replaceChildren();
  if(!cards.length){
   gallery.innerHTML='<div class="empty"><h2>Your collection begins with a sit.</h2><a href="#practice" class="primary">Go to practice →</a></div>';

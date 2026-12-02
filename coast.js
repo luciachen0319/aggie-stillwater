@@ -470,32 +470,78 @@ for(let y=0;y<H;y+=2){g.save();g.translate(cur(y),y);g.fillStyle=sea;g.fillRect(
 reflectedLight(g,W,H,p,v,.70,.54,'coast');
 waterMarks(g,ctx.tx,p,{shore:cur});const inner=[];for(let y=-15;y<=820;y+=3)inner.push([cur(y),y]);path([[-20,-15],...inner,[-20,820]],ink.c12);g.save();g.clip();sandFinish(g,ctx.tx,p);g.restore();
 for(let i=0;i<11000;i++){let x=bet(0,W),y=bet(0,H);if(x<cur(y)){line(x,y,x+bet(1,3),y+1,ink.c5,.8);continue}line(x,y,x+bet(1,10),y-bet(.4,3),ink.c13,1)}
-const waves=random(ctx.seed^0x347af),phaseA=waves()*TAU,phaseB=waves()*TAU;
-const swell=88+waves()*120, chop=20+waves()*27;
-const bend=y=>Math.sin(y/swell+phaseA)*.10+Math.sin(y/chop+phaseB)*.035;
+const waves=random(ctx.seed^0x347af);
+const bearing=(waves()-.5)*.72, swellPhase=waves()*TAU;
+const offshore=y=>cur(H*.5)+(y-H*.5)*bearing+52*Math.sin(y/250+swellPhase);
+// In shallow water the fronts turn towards the beach. Farther out each swell
+// keeps more of its incoming bearing and peels away along its own curved face.
+function waveFront(distance){
+ const phase=waves()*TAU, period=80+waves()*103, tilt=(waves()-.5)*.43;
+ const turn=1-Math.exp(-distance/320);
+ const bow=(32+waves()*80)*turn;
+ const centre=H*(.18+waves()*.66), headWidth=75+period*.31;
+ return y=>{
+  const near=cur(y);
+  const face=near+(offshore(y)-near)*turn*.83+distance;
+  const head=(y-centre)/headWidth;
+  return face+turn*(y-centre)*tilt+bow*(Math.sin((y-centre)/period+phase)-1.15*Math.exp(-head*head))
+   +(.7+5*turn)*Math.sin(y/23+phase+distance/39);
+ };
+}
+g.save();
+g.beginPath();g.moveTo(inner[0][0],inner[0][1]);
+for(const [x,y] of inner)g.lineTo(x,y);
+g.lineTo(W+10,820);g.lineTo(W+10,-15);g.closePath();g.clip();
 for(let offset=2;offset<570;offset+=bet(9,16)){
- const pts=[];for(let y=-10;y<=820;y+=3)pts.push([cur(y)+offset*(1+bend(y))+2*Math.sin(y/chop+offset/41+phaseA),y]);
- path(pts,offset<20?ink.c7:pick([ink.c6,ink.c0,ink.c11]),true,bet(.85,2.1));
+ const front=waveFront(offset);
+ const color=offset<20?ink.c7:pick([ink.c6,ink.c0,ink.c11]),weight=bet(.85,2.1);
+ // Short, narrow cuts suggest surface motion between the breaking crests.
+ let start=-120+waves()*125;
+ while(start<H){
+  const length=18+waves()**2*99+(offset/570)*48,end=start+length;
+  const pts=[];
+  for(let y=start;y<end;y+=3)pts.push([front(y),y]);
+  pts.push([front(end),end]);
+  for(let y=end;y>=start;y-=3)pts.push([front(y)+weight*Math.sin(Math.PI*(y-start)/length),y]);
+  path(pts,color);
+  start=end+35+waves()*105+offset*.12;
+ }
 }
-let offset=5+waves()*7;
+let offset=6;
 for(let band=0;band<4;band++){
- if(band)offset+=43+band*19+waves()*91;
- const phase=waves()*TAU,spacing=80+waves()*110,seed=waves()*1000;
- const edge=y=>cur(y)+offset*(1+bend(y))+3*Math.sin(y/chop+phase)+2*noise(y/8,seed);
- const breaker=y=>Math.max(0,Math.min(1,(noise(y/spacing,seed+73)-.28)*2.4+.16*Math.sin(y/32+phase)+(band===0?.18:0)));
- // Paint tapered strips of breaking foam, separated by stretches of clear water.
- const crest=[],back=[],width=band===0?6.5:4.4;
+ if(band)offset+=61+band*16+waves()*55;
+ const front=waveFront(offset),phase=waves()*TAU;
+ const peel=waves()<.5?-1:1,spacing=95+waves()*125;
+ const strongest=60+waves()*(H-120),radius=75+waves()*105;
+ const baseWidth=band===0?8.5:7.8;
+ const strengthAt=y=>{
+  const peak=Math.exp(-((y-strongest)**2)/(radius*radius));
+  const envelope=.5+.5*Math.cos((y-strongest)/spacing+phase);
+  return band===0?.55+.45*envelope:Math.max(0,Math.min(1,peak+.83*envelope-.13));
+ };
+ const lip=y=>front(y)+2.8*Math.sin(y/5.6+phase)+4.2*Math.sin(y/15+phase);
+ const edge=[],back=[];
  for(let y=-10;y<=822;y+=2){
-  const x=edge(y),foam=breaker(y)*width;
-  crest.push([x,y]);back.push([x+foam,y]);
+  const x=lip(y),strength=strengthAt(y);
+  edge.push([x,y]);back.push([x+baseWidth*strength*(1+.30*Math.sin(y/8+phase)),y]);
  }
- path(crest.concat(back.reverse()),ink.c16);
+ path(edge.concat(back.reverse()),ink.c16);
+ // A broken backwash arc branches away from the lip and folds back into the foam.
+ const branch=[],cut=[];
+ for(let i=0;i<=72;i++){
+  const t=i/72,y=strongest+peel*(t-.48)*radius*2.1;
+  const arch=Math.sin(Math.PI*t),x=lip(y)+(13+baseWidth*2.4)*arch**1.4;
+  branch.push([x,y]);cut.push([x+3.3*arch**.65,y]);
+ }
+ path(branch.concat(cut.reverse()),ink.c14);
+ // Smaller trails of foam leave the bright lip in the direction of the break.
  for(let k=0;k<(band===0?4200:2400);k++){
-  const y=bet(0,H),strength=breaker(y),spread=5+strength*28;
-  const x=edge(y)+spread*r()**1.7,rx=bet(.5,2.4),ry=bet(.45,1.55),color=pick([ink.c15,ink.c8,ink.c14]);
-  if(strength>.08 && k%13/13<strength)oval(x,y,rx,ry,color);
+  const y=bet(0,H),strength=strengthAt(y),spread=(4+30*strength)*r()**1.8;
+  const x=lip(y)+spread,rx=bet(.5,2.4),ry=bet(.45,1.55),color=pick([ink.c15,ink.c8,ink.c14]);
+  if(k%13/13<strength)oval(x,y+peel*spread*.4,rx,ry,color);
  }
 }
+g.restore();
 const stonePalette=p;function crag(x,y,w,h){const p=[[-.95,-.05],[-.72,-.66],[-.19,-1],[.38,-.72],[.87,-.36],[1,.31],[.32,.67],[-.35,1],[-.83,.55]].map(([a,b])=>[x+a*w,y+b*h]);g.save();g.translate(4,6);path(p,ink.c3);g.restore();path(p,ink.c1);path([p[0],p[1],p[2],p[3],[x+.06*w,y-.04*h],[x-.46*w,y+.28*h]],ink.c4);path([p[3],p[4],p[5],p[6],[x+.06*w,y-.04*h]],ink.c2);
 g.save();g.beginPath();p.forEach(([xx,yy],i)=>i?g.lineTo(xx,yy):g.moveTo(xx,yy));g.closePath();g.clip();g.translate(x,y);rockFinish(g,ctx.tx,stonePalette,w,h);g.restore();for(let j=0;j<105;j++){let u=bet(-.48,.48)*w,v=bet(-.45,.42)*h;line(x+u,y+v,x+u+bet(.8,3),y+v-1,ink.c9,1)}}
 for(const y of [bet(115,225),bet(630,737)]){let x=Math.max(30,cur(y)-bet(60,180)),s=bet(42,89);crag(x,y,s,s*.62);if(r()<.8)crag(x+s*.95,y+bet(25,43),s*.39,s*.28)}

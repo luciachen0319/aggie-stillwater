@@ -170,6 +170,90 @@ addExcerpts("Platform Sutra", "https://vbs.drbachinese.org/online_reading/sutra_
     "quote": "Outwardly, freedom from attachment to appearances is meditation. Inwardly, steadiness is concentration.",
     "reflection": "Let the sounds in the room come back into focus. Notice whether a sound can change while you keep listening."
   },
+  {
+    "verse": "platform-water",
+    "location": "Chapter 1",
+    "anchor": "如人飲水",
+    "quote": "It is like drinking water. You know for yourself how cool or warm it is.",
+    "reflection": "Huiming uses this image after an exchange with his teacher. Recall something about this sit that only you could have noticed."
+  },
+  {
+    "verse": "platform-ferry",
+    "location": "Chapter 1",
+    "anchor": "迷時師度",
+    "quote": "When I was confused, my teacher ferried me across. With awakening, I ferry myself across.",
+    "reflection": "Huineng and his teacher are speaking in a boat. Think of something someone taught you that you can now put into practice on your own."
+  },
+  {
+    "verse": "platform-banner",
+    "location": "Chapter 1",
+    "anchor": "仁者心動",
+    "quote": "The wind is not moving. The banner is not moving. Friends, it is your mind that moves.",
+    "reflection": "Two monks are arguing about a banner. As you remember your last disagreement, can you feel the moment your attention took a side?"
+  },
+  {
+    "verse": "platform-meal",
+    "location": "Chapter 2",
+    "anchor": "猶如說食不飽",
+    "quote": "It is like talking about food and never getting full.",
+    "reflection": "Huineng is speaking about reciting the word wisdom. Think of one teaching you often repeat. What would doing it look like this afternoon?"
+  },
+  {
+    "verse": "platform-space",
+    "location": "Chapter 2",
+    "anchor": "心量廣大",
+    "quote": "The mind has a vast capacity, like open space without an edge.",
+    "reflection": "Bring to mind two feelings you have about the same event. Give them enough room to be present together."
+  },
+  {
+    "verse": "platform-emptiness",
+    "location": "Chapter 2",
+    "anchor": "莫聞吾說空",
+    "quote": "When you hear me speak of emptiness, take care not to cling to emptiness.",
+    "reflection": "If you were trying to make your mind blank, listen to the sounds around you. What happens when you let them be part of sitting?"
+  },
+  {
+    "verse": "platform-world",
+    "location": "Chapter 2",
+    "anchor": "佛法在世間",
+    "quote": "The Buddha’s teaching is here in the world. Awakening is inseparable from the world.",
+    "reflection": "What ordinary part of your day could use the quality of attention you just brought to sitting?"
+  },
+  {
+    "verse": "platform-respect",
+    "location": "Chapter 3",
+    "anchor": "內心謙下是功",
+    "quote": "To be humble inwardly is merit. To act with courtesy outwardly is virtue.",
+    "reflection": "Recall someone whose work made your day easier. What would a small, specific acknowledgment sound like?"
+  },
+  {
+    "verse": "platform-home",
+    "location": "Chapter 3",
+    "anchor": "若欲修行",
+    "quote": "If you wish to practice, you can do so at home. It need not depend on being in a monastery.",
+    "reflection": "Pick one familiar place where you live. What might remind you to pause there for a breath tomorrow?"
+  },
+  {
+    "verse": "platform-questions",
+    "location": "Chapter 3",
+    "anchor": "有疑即問",
+    "quote": "When you have a doubt, ask. I will explain it for you.",
+    "reflection": "The teacher says this to a visitor who has stayed after a meal. Is there a question you would like to bring to your next group sit?"
+  },
+  {
+    "verse": "platform-quarrel",
+    "location": "Chapter 4",
+    "anchor": "自悟修行",
+    "quote": "Awakening for yourself and carrying out the practice do not depend on winning an argument.",
+    "reflection": "Remember a conversation where getting the last word felt important. What question went unheard?"
+  },
+  {
+    "verse": "platform-incense",
+    "location": "Chapter 6",
+    "anchor": "此香各自內薰",
+    "quote": "Let each of these fragrances perfume you from within. Do not seek them outside.",
+    "reflection": "The fragrances here stand for qualities of practice. Which quality would someone notice in the way you treat them today?"
+  },
 ]);
 
 addExcerpts("Diamond Sutra", "https://cbetaonline.dila.edu.tw/zh/T0235", [
@@ -200,6 +284,90 @@ addExcerpts("Diamond Sutra", "https://cbetaonline.dila.edu.tw/zh/T0235", [
     "anchor": "一切有為法",
     "quote": "See all conditioned things this way: as a dream, an illusion, a bubble, a shadow, as dew or a flash of lightning.",
     "reflection": "Listen for the last trace of the bowl. Can you hear exactly when it becomes silence?"
+  },
+  {
+    "verse": "diamond-seat",
+    "location": "Section 1",
+    "anchor": "洗足已",
+    "quote": "When he had washed his feet, he spread his seat and sat down.",
+    "reflection": "The sutra opens with the Buddha returning from his meal. What ordinary movement helps you mark the beginning of a sit?"
+  },
+  {
+    "verse": "diamond-question",
+    "location": "Section 2",
+    "anchor": "應云何住",
+    "quote": "How should those who have set their hearts on complete awakening abide? How should they steady their minds?",
+    "reflection": "Subhuti asks how an intention becomes a way of living. Recall the intention that first brought you to sit."
+  },
+  {
+    "verse": "diamond-beings",
+    "location": "Section 3",
+    "anchor": "實無眾生",
+    "quote": "Though countless beings are brought to liberation in this way, no being can be grasped as one who has been liberated.",
+    "reflection": "The vow embraces every being. Think of someone you hope to help, and leave room for their own account of what they need."
+  },
+  {
+    "verse": "diamond-marks",
+    "location": "Section 5",
+    "anchor": "若見諸相非相",
+    "quote": "If you see that appearances are not fixed marks, you see the Tathagata.",
+    "reflection": "Recall a first impression that changed as you came to know someone. What did the first impression leave out?"
+  },
+  {
+    "verse": "diamond-fixed",
+    "location": "Section 7",
+    "anchor": "無有定法",
+    "quote": "There is no fixed teaching called complete awakening, and no fixed teaching the Tathagata can pronounce.",
+    "reflection": "Recall some advice that helped in one situation. What would you need to notice before offering it in another?"
+  },
+  {
+    "verse": "diamond-stream",
+    "location": "Section 9",
+    "anchor": "入流而無所入",
+    "quote": "Entering the stream is its name, yet there is nothing one enters.",
+    "reflection": "Subhuti is speaking of the first stage of awakening. Notice what happens if you put down the question of how far your practice has progressed."
+  },
+  {
+    "verse": "diamond-sight",
+    "location": "Section 14",
+    "anchor": "如人有目",
+    "quote": "A bodhisattva who gives without clinging to things is like someone with clear eyes who sees many colors in the sunlight.",
+    "reflection": "Before offering help, take a moment to look and listen. What becomes visible when you set your plan aside?"
+  },
+  {
+    "verse": "diamond-mind",
+    "location": "Section 18",
+    "anchor": "過去心不可得",
+    "quote": "Past mind cannot be held. Present mind cannot be held. Future mind cannot be held.",
+    "reflection": "Recall a thought from the start of this sit. What is present now as you try to find it again?"
+  },
+  {
+    "verse": "diamond-attainment",
+    "location": "Section 22",
+    "anchor": "乃至無有少法可得",
+    "quote": "In complete awakening, I found not even the smallest thing that could be acquired.",
+    "reflection": "If you were hoping to get something from these minutes, notice how that hope feels as you stand."
+  },
+  {
+    "verse": "diamond-equal",
+    "location": "Section 23",
+    "anchor": "是法平等",
+    "quote": "This teaching is even throughout, with nothing higher or lower. This is called complete awakening.",
+    "reflection": "Picture the people who sat beside you, or others practicing today. What is it like to set comparisons down for a moment?"
+  },
+  {
+    "verse": "diamond-voice",
+    "location": "Section 26",
+    "anchor": "若以色見我",
+    "quote": "Whoever looks for me in visible form or seeks me in the sound of my voice walks a mistaken path and cannot see the Tathagata.",
+    "reflection": "Recall a teacher whose manner impressed you. What did their teaching invite you to discover for yourself?"
+  },
+  {
+    "verse": "diamond-coming",
+    "location": "Section 29",
+    "anchor": "無所從來",
+    "quote": "The Tathagata comes from nowhere and goes nowhere. For this reason he is called Tathagata.",
+    "reflection": "Tathagata is a title for the Buddha. Sit for one more breath with the puzzle of that name before trying to resolve it."
   },
 ]);
 
@@ -232,6 +400,90 @@ addExcerpts("Fukanzazengi", "https://ja.wikisource.org/wiki/普勸坐禪儀", [
     "quote": "The body is like dew on grass. A lifetime is like a flash of lightning.",
     "reflection": "Think of someone you have been meaning to spend time with. Is there a small way to make room for them today?"
   },
+  {
+    "verse": "fukan-way",
+    "location": "Dōgen",
+    "anchor": "道本圓通",
+    "quote": "The Way is thoroughly present from the start. How could it depend on practice and realization?",
+    "reflection": "Dōgen opens his instructions with a question. Let it accompany you the next time you take your seat."
+  },
+  {
+    "verse": "fukan-room",
+    "location": "Dōgen",
+    "anchor": "靜室宜焉",
+    "quote": "For someone practicing Zen, a quiet room is suitable.",
+    "reflection": "Notice which sounds in your sitting place you can soften, and which ones simply belong to the place."
+  },
+  {
+    "verse": "fukan-affairs",
+    "location": "Dōgen",
+    "anchor": "休息萬事",
+    "quote": "Set your involvements aside. Give all your affairs a rest.",
+    "reflection": "Which unfinished task was hardest to set down? Notice that it can wait for the length of one more breath."
+  },
+  {
+    "verse": "fukan-judgment",
+    "location": "Dōgen",
+    "anchor": "不思善惡",
+    "quote": "Leave thoughts of good and bad alone. Set aside judgments of right and wrong.",
+    "reflection": "These are instructions for sitting. Notice any verdict you have already given this session and feel your feet before deciding anything more."
+  },
+  {
+    "verse": "fukan-cushion",
+    "location": "Dōgen",
+    "anchor": "厚敷坐物",
+    "quote": "Where you usually sit, lay down a thick mat and place a round cushion on top.",
+    "reflection": "The instructions begin with the support beneath a person. What small adjustment would make your own seat more comfortable?"
+  },
+  {
+    "verse": "fukan-clothing",
+    "location": "Dōgen",
+    "anchor": "寛繋衣帶",
+    "quote": "Loosen your clothing and sash, and arrange them neatly.",
+    "reflection": "Notice whether anything is pressing or pulling as you sit. Make one small adjustment with care."
+  },
+  {
+    "verse": "fukan-upright",
+    "location": "Dōgen",
+    "anchor": "乃正身端坐",
+    "quote": "Settle your body upright, without leaning left or right, bending forward, or tilting back.",
+    "reflection": "Feel your weight where it meets your seat. How much effort do you need to balance there today?"
+  },
+  {
+    "verse": "fukan-breath",
+    "location": "Dōgen",
+    "anchor": "鼻息微通",
+    "quote": "Keep the eyes open and let the breath pass gently through the nose.",
+    "reflection": "Let one breath find its own pace. Notice the air moving without trying to make it quieter."
+  },
+  {
+    "verse": "fukan-thinking",
+    "location": "Dōgen",
+    "anchor": "思量箇不思量底",
+    "quote": "Think of what does not think. How do you think of what does not think? Beyond thinking.",
+    "reflection": "Let the question stay open for a moment. What happens to a thought when you leave it unfinished?"
+  },
+  {
+    "verse": "fukan-dragon",
+    "location": "Dōgen",
+    "anchor": "如龍得水",
+    "quote": "Grasp this point and you are like a dragon in water, like a tiger resting against its mountain.",
+    "reflection": "Recall a moment when sitting felt as natural as being at home. What did you notice in your body?"
+  },
+  {
+    "verse": "fukan-ability",
+    "location": "Dōgen",
+    "anchor": "莫簡利人鈍者",
+    "quote": "Make no distinction between the quick and the slow. Wholehearted effort is itself practicing the Way.",
+    "reflection": "Remember a moment when you had to begin again. What did wholehearted effort look like in that instant?"
+  },
+  {
+    "verse": "fukan-seat",
+    "location": "Dōgen",
+    "anchor": "何抛却自家之坐牀",
+    "quote": "Why abandon your own seat and wander through the dust of other lands?",
+    "reflection": "Take a look at the place where you just sat. What makes it a place you can return to?"
+  },
 ]);
 
 addExcerpts("Sandōkai", "https://terebess.hu/zen/shitou-eng.html", [
@@ -262,5 +514,89 @@ addExcerpts("Sandōkai", "https://terebess.hu/zen/shitou-eng.html", [
     "anchor": "謹白參玄人",
     "quote": "To those who study the mystery, I offer this earnest request: do not let your days pass in vain.",
     "reflection": "Think back over these few minutes of sitting. Which small moment would you like to give this much attention to again?"
+  },
+  {
+    "verse": "sandokai-transmission",
+    "location": "Shitou Xiqian",
+    "anchor": "竺土大仙心",
+    "quote": "The mind of the great sage of India is intimately passed from west to east.",
+    "reflection": "Recall one practice someone showed you in person. What did you learn by being there with them?"
+  },
+  {
+    "verse": "sandokai-ancestors",
+    "location": "Shitou Xiqian",
+    "anchor": "人根有利鈍",
+    "quote": "People may be quick or slow. On the Way, the ancestors have no north or south.",
+    "reflection": "Think of someone whose way of learning differs from yours. What have you learned by practicing alongside them?"
+  },
+  {
+    "verse": "sandokai-streams",
+    "location": "Shitou Xiqian",
+    "anchor": "靈源明皎潔",
+    "quote": "The source shines pure and bright. Its branching streams flow on in darkness.",
+    "reflection": "Trace one small kindness back through the people who made it possible. Where does the trail become hard to see?"
+  },
+  {
+    "verse": "sandokai-principle",
+    "location": "Shitou Xiqian",
+    "anchor": "執事元是迷",
+    "quote": "Grasping at particular things is delusion. Accord with principle alone is not awakening either.",
+    "reflection": "Choose one idea about your practice, then recall one actual moment of sitting. What does each help you see about the other?"
+  },
+  {
+    "verse": "sandokai-senses",
+    "location": "Shitou Xiqian",
+    "anchor": "門門一切境",
+    "quote": "At each gate of sense, all its objects meet and interweave, yet each also stands apart.",
+    "reflection": "Listen while feeling the floor beneath you. How do sound and touch belong to this one moment while staying distinct?"
+  },
+  {
+    "verse": "sandokai-sounds",
+    "location": "Shitou Xiqian",
+    "anchor": "色本殊質像",
+    "quote": "Visible things differ in substance and shape. Sounds differ in the pleasure or pain they bring.",
+    "reflection": "Listen to two sounds nearby. Can you notice their different textures along with your preference for one of them?"
+  },
+  {
+    "verse": "sandokai-child",
+    "location": "Shitou Xiqian",
+    "anchor": "四大性自復",
+    "quote": "The four elements return to their own natures like a child coming home to its mother.",
+    "reflection": "Feel the support of the ground. For this breath, what is it like to let your weight return to it?"
+  },
+  {
+    "verse": "sandokai-leaves",
+    "location": "Shitou Xiqian",
+    "anchor": "依根葉分布",
+    "quote": "In each and every thing, the leaves spread out according to the root.",
+    "reflection": "Consider one ordinary habit that grew from a practice you learned long ago. Where do you see its leaves today?"
+  },
+  {
+    "verse": "sandokai-dark",
+    "location": "Shitou Xiqian",
+    "anchor": "當暗中有明",
+    "quote": "Within darkness there is light. Do not meet it merely as something bright.",
+    "reflection": "Think of something about today that is still unclear. Can you notice a detail without asking it to explain the whole?"
+  },
+  {
+    "verse": "sandokai-place",
+    "location": "Shitou Xiqian",
+    "anchor": "萬物自有功",
+    "quote": "Each of the myriad things has a work of its own, expressed in its use and place.",
+    "reflection": "Look at an ordinary object within reach. Notice how its particular shape lets it do what it does."
+  },
+  {
+    "verse": "sandokai-lid",
+    "location": "Shitou Xiqian",
+    "anchor": "事存函蓋合",
+    "quote": "Things fit together like a box and its lid. Principle answers like arrowheads meeting point to point.",
+    "reflection": "Place your palms together. Feel the small adjustments that let two different surfaces meet."
+  },
+  {
+    "verse": "sandokai-distance",
+    "location": "Shitou Xiqian",
+    "anchor": "進歩非近遠",
+    "quote": "Taking a step is no matter of far or near. In confusion, mountains and rivers stand between.",
+    "reflection": "As you take your next step, feel it from heel to toe. For that instant, where is the distance you still have to go?"
   },
 ]);

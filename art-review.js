@@ -58,9 +58,10 @@
   if(!archive)parts.push(fmt);
   $('ref').textContent=parts.join(' / ');$('saved').textContent='';$('note').value=notes[$('ref').textContent]||'';
  }
- function open(rec){
-  item=rec;seed=rec.seed;const studio=rec.kind==='studio',archive=rec.kind==='archive';
+ function open(rec,preset){
+  item=rec;seed=preset?.seed??rec.seed;const studio=rec.kind==='studio',archive=rec.kind==='archive';
   settings=studio?lib.studioRecipe(rec.scene,seed):{palette:lib.palettes.indexOf('Indigo Saffron')};
+  if(preset)Object.assign(settings,{type:rec.variant,palette:preset.palette,mode:preset.mode,texture:preset.texture});
   $('title').textContent=rec.id+' · '+rec.title;$('art').alt=rec.title;
   $('format').value=rec.kind==='coast'?'portrait':'full';
   for(const id of ['format','palette'])$(id).parentElement.hidden=archive;
@@ -109,4 +110,13 @@
   }
  };
  list();
+ // A review link recreates the layout seed and the selected ink, light and texture.
+ const params=new URLSearchParams(location.search);
+ const requested=records.find(rec=>rec.kind==='studio'&&rec.id===params.get('print'));
+ if(requested){
+  const seedText=params.get('seed')||'';
+  const preset={seed:Number(seedText),palette:lib.palettes.indexOf(params.get('ink')),mode:lib.lights.indexOf(params.get('light')),
+   texture:lib.treatments[requested.scene].findIndex(t=>t[0]===params.get('texture'))};
+  if(/^\d{1,10}$/.test(seedText)&&preset.seed<=0xffffffff&&Math.min(preset.palette,preset.mode,preset.texture)>=0)open(requested,preset);
+ }
 })();

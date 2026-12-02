@@ -191,9 +191,41 @@ function gardenObject(ctx,p,type){
  const {g,bet,line,oval,path}=ctx;
  if(type===2){for(let i=0;i<5;i++){let x=(i-2)*14+bet(-5,5),y=bet(-17,13),s=bet(6,15);oval(x+2,y+3,s,s*.63,p.water[0]+'74');oval(x,y,s,s*.63,i%2?p.leaves[2]:p.leaves[0]);oval(x-2,y-1,s*.5,s*.26,p.vein+'95')}return}
  if(type===1){
-  const leaves=[[-12,8,-.44],[31,-15,.68]];for(const [x,y,a] of leaves){g.save();g.translate(x,y);g.rotate(a);let pts=[[0,12]];for(let i=0;i<=50;i++){let t=-1.07+2.14*i/50,rr=35+2*Math.sin(i*.9)-7*Math.exp(-t*t*110);pts.push([rr*Math.sin(t),12-rr*Math.cos(t)])}path(pts,p.petal[0]);for(let j=-5;j<=5;j++){const t=j*.18;line(0,12,31*Math.sin(t),12-31*Math.cos(t),p.petal[1],1)}line(0,11,3,32,p.line,2);g.restore()}return}
- const points=[[-1,17],[-18,12],[-13,6],[-29,-2],[-19,-3],[-21,-19],[-9,-11],[-8,-29],[-2,-18],[4,-39],[8,-17],[18,-28],[17,-8],[30,-11],[22,2],[34,4],[15,12],[8,16]];
- path(points,p.petal[0]);for(const [x,y] of [[4,-36],[-18,-16],[28,-9],[-25,-1],[19,-24]])line(1,15,x,y,p.petal[1],1);line(1,14,8,46,p.line,2)
+  const fan=new Path2D('M0 14 C-3 9 -8 5 -14 3 C-24 0 -32 -5 -35 -14 C-37 -21 -32 -25 -26 -26 C-18 -30 -8 -30 -4 -26 Q-1 -23 0 -20 Q2 -25 5 -27 C12 -31 19 -29 25 -27 C32 -27 37 -22 35 -16 C33 -7 25 -3 15 1 C9 4 5 7 0 14 Z');
+  for(const [x,y,angle,size] of [[-12,8,-.44,1],[31,-15,.68,.87]]){
+   g.save();g.translate(x,y);g.rotate(angle);g.scale(size,size);
+   g.strokeStyle=p.line;g.lineWidth=1.55;g.beginPath();g.moveTo(0,12);g.quadraticCurveTo(-1,22,4,32);g.stroke();
+   g.fillStyle=p.petal[0];g.fill(fan);g.clip(fan);
+   g.fillStyle=mix(p.petal[0],p.line,.24);
+   g.fill(new Path2D('M0 14 Q-10 -8 -22 -30 L-43 -25 L-35 9 Z'));
+   g.strokeStyle=mix(p.petal[0],p.petal[1],.62);g.lineWidth=.7;
+   for(const end of [-38,-27,-16,-5,6,18,29,39]){
+    const forkX=end*.48, forkY=-5+Math.abs(end)*.08;
+    g.beginPath();g.moveTo(0,13);
+    g.quadraticCurveTo(end*.22,4,forkX,forkY);
+    g.quadraticCurveTo(end*.80,-16,end+2,-33);
+    g.moveTo(forkX,forkY);g.quadraticCurveTo(end*.80-3,-15,end-3,-32);g.stroke();
+   }
+   g.restore();
+  }
+  return;
+ }
+ const maple=new Path2D('M0 15 Q-7 12 -17 14 L-15 10 Q-21 8 -27 6 L-25 3 L-35 -3 Q-29 -3 -23 -4 L-26 -9 Q-18 -7 -12 -6 Q-14 -12 -21 -17 L-19 -18 L-25 -27 Q-17 -23 -14 -23 L-14 -25 Q-7 -19 -4 -12 Q-4 -22 -8 -31 L-5 -29 Q-4 -34 1 -44 Q3 -36 6 -31 L7 -33 Q9 -23 6 -13 Q13 -22 17 -27 L17 -24 L28 -30 Q24 -23 22 -18 L25 -19 Q21 -12 13 -6 L22 -9 L22 -6 L36 -9 Q31 -3 27 -1 L30 0 Q23 5 15 6 L19 9 Q11 10 7 13 Q3 13 0 15 Z');
+ g.strokeStyle=p.line;g.lineWidth=1.65;g.beginPath();g.moveTo(0,10);g.quadraticCurveTo(0,24,6,32);g.stroke();
+ g.save();g.fillStyle=p.petal[0];g.fill(maple);g.clip(maple);
+ const shade=mix(p.petal[0],p.line,.26),vein=mix(p.petal[0],p.petal[1],.67);
+ for(const [x,y] of [[-33,-3],[-24,-26],[1,-42],[27,-29],[34,-8]]){
+  const dx=x,dy=y-11,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len;
+  const mx=dx*.52,my=11+dy*.52;
+  g.fillStyle=shade;g.beginPath();g.moveTo(0,11);g.quadraticCurveTo(mx+nx*3,my+ny*3,x,y);
+  g.quadraticCurveTo(mx+nx*7,my+ny*7,0,11);g.fill();
+  line(0,11,x*.94,11+dy*.94,vein,.85);
+  for(const t of [.40,.64]){
+   const reach=(1-t)*7;
+   line(t*dx,11+t*dy,(t+.14)*dx-nx*reach,11+(t+.14)*dy-ny*reach,vein,.55);
+  }
+ }
+ g.restore();
 }
 function beachObject(ctx,p,type,coastX){
  if(type===0){scatterShells(ctx,p,coastX);return}
@@ -229,7 +261,7 @@ function line(x,y,X,Y,col,w=1){path([[x,y],[X,Y]],col,true,w)}
 function fill(col){g.fillStyle=col;g.fillRect(0,0,W,H)}
 function gradient(x,y,X,Y,stops){let f=g.createLinearGradient(x,y,X,Y);stops.forEach((s,i)=>f.addColorStop(i/(stops.length-1),s));return f}
 function leaf(x,y,len,width,angle,col){g.save();g.translate(x,y);g.rotate(angle);g.beginPath();g.moveTo(0,0);g.bezierCurveTo(len*.27,-width,len*.79,-width*.35,len,0);g.bezierCurveTo(len*.47,width*.49,len*.13,width*.62,0,0);g.fillStyle=col;g.fill();g.restore()}
-draw({g,r,bet,pick,path,oval,line,fill,gradient,leaf});
+draw({g,r,bet,pick,path,oval,line,fill,gradient,leaf,seed});
 g.fillStyle=g.createPattern(paper,'repeat');g.fillRect(0,0,W,H);}
 const paper=createCanvas(164,139),paperCtx=paper.getContext('2d'),paperImage=paperCtx.createImageData(164,139);
 const grain=random(1939);
@@ -241,16 +273,66 @@ function pond(ctx,p,v,type){
 const {g,r,bet,pick,path,oval,line,fill,gradient,leaf}=ctx;surface(g,p,v);
 
 waterMarks(g,ctx.tx,p);g.save();g.globalAlpha=.18;for(let i=0;i<4100;i++){const x=bet(0,W),y=bet(0,H);line(x,y,x+bet(2,27),y+bet(-1,1),p.vein+'35',bet(.5,1.7))}
-g.restore();function ripple(x,y,s){for(let i=1;i<4;i++){g.strokeStyle=i===2?p.vein+'94':p.vein+'7a';g.lineWidth=1.5;g.beginPath();g.ellipse(x,y,s*i,s*i*.32,-.05,bet(0,.45),TAU-bet(0,.7));g.stroke()}}
+g.restore();
+const waterRandom=random(ctx.seed^0x9f307),surfaceRatio=y=>.24+.14*Math.max(0,Math.min(1,y/H));
+const glint=mix(p.water[2],p.petal[1],.34), shadow=p.water[0];
+// Reflected sky stretches into broken horizontal shapes over the darker water.
+const reflection=random(ctx.seed^0x147ab);
+g.save();
+for(let group=0;group<14;group++){
+ const cx=reflection()*W,cy=reflection()*H,breadth=75+reflection()*76;
+ for(let row=0;row<7;row++){
+  const x=cx+(reflection()-.5)*breadth,y=cy+row*(2.8+reflection()*2.4);
+  const len=(.25+reflection()*.88)*breadth,thick=1+reflection()*2.7;
+  g.fillStyle=row%4===0?shadow:glint;g.globalAlpha=.10+reflection()*.14;
+  g.beginPath();g.moveTo(x-len*.5,y);
+  g.bezierCurveTo(x-len*.26,y-thick*1.6,x+len*.22,y+thick*.5,x+len*.5,y-thick*.55);
+  g.quadraticCurveTo(x+len*.05,y+thick,x-len*.5,y);g.fill();
+ }
+}
+g.restore();
+// Discontinuous, shallow wavelets share a direction and leave open water between patches.
+g.save();g.lineCap='round';
+for(let patch=0;patch<29;patch++){
+ const x=waterRandom()*W,y=waterRandom()*H,span=38+waterRandom()*94;
+ for(let j=0;j<14;j++){
+  const xx=x+(waterRandom()+waterRandom()-1)*span,yy=y+(waterRandom()+waterRandom()-1)*16;
+  const length=(4+waterRandom()**2*37)*(.65+yy/H*.55);
+  g.globalAlpha=.11+waterRandom()*.24;g.strokeStyle=j%4?glint:shadow;g.lineWidth=.55+waterRandom()*.83;
+  g.beginPath();g.moveTo(xx,yy);g.quadraticCurveTo(xx+length*.44,yy-1.4,xx+length,yy-.3);g.stroke();
+ }
+}
+g.restore();
+function ripple(x,y,s,ratio=surfaceRatio(y),stem=false){
+ g.save();
+ for(let ring=1;ring<=3;ring++){
+  const radius=s*ring,phase=bet(0,.45),gap=bet(0,.7);
+  const start=waterRandom()*TAU;
+  g.strokeStyle=glint;g.lineCap='round';
+  for(let part=0;part<3;part++){
+   const a=start+part*TAU/3+phase,arc=.45+waterRandom()*.87+gap*.17;
+   g.beginPath();g.ellipse(x,y,radius,radius*ratio,0,a,a+arc);
+   g.globalAlpha=((stem?.90:.65)-ring*.08)*(.68+waterRandom()*.32);g.lineWidth=.87+(4-ring)*.24;g.stroke();
+  }
+ }
+ g.restore();
+}
 for(let i=0;i<25;i++)ripple(bet(0,W),bet(0,H),bet(5,17));
-function pad(x,y,s,tilt,colors){x+=bet(-64,64);y+=bet(-40,40);s*=bet(.77,1.17);g.save();g.translate(x,y);g.rotate(tilt);g.scale(1,.62);let phase=bet(0,6),notch=bet(.45,2.1),gap=bet(.095,.21);const rad=a=>s*(1+.048*Math.sin(a*6+phase)+.023*Math.sin(a*13+phase));let pts=[[0,0]];for(let j=0;j<=180;j++){let a=notch+gap+j/180*(TAU-gap*2);pts.push([Math.cos(a)*rad(a),Math.sin(a)*rad(a)])}g.save();g.translate(3,13);path(pts,'#163f4280');g.restore();path(pts,colors[0]);g.save();g.clip();padFinish(g,ctx.tx,p,s);g.globalAlpha=ctx.tx.key==='dry'?.66:.35;for(let j=0;j<23;j++){let a=notch+gap+j*(TAU-gap*2)/22,rv=rad(a),bend=.055*Math.sin(j);let curve=[];for(let k=0;k<=10;k++){let t=k/10,ang=a+bend*Math.sin(t*Math.PI);curve.push([t*rv*Math.cos(ang),t*rv*Math.sin(ang)])}path(curve,colors[1],true,j%3?1.2:2.5);for(let k=0;k<4;k++){let t=.3+.15*k;line(t*rv*Math.cos(a),t*rv*Math.sin(a),(t+.16)*rv*Math.cos(a+.09),(t+.16)*rv*Math.sin(a+.09),colors[1],.7)}}for(let k=0;k<1700;k++){let px=bet(-s,s),py=bet(-s,s);line(px,py,px+bet(.4,4),py-1,'#f4e4aa27',1)}g.restore();oval(0,0,s*.033,s*.025,colors[1]);g.restore()}
+function pad(x,y,s,tilt,colors){x+=bet(-64,64);y+=bet(-40,40);s*=bet(.77,1.17);g.save();g.translate(x,y);g.scale(1,surfaceRatio(y));g.rotate(tilt);let phase=bet(0,6),notch=bet(.45,2.1),gap=bet(.095,.21);const rad=a=>s*(1+.048*Math.sin(a*6+phase)+.023*Math.sin(a*13+phase));let pts=[[0,0]];for(let j=0;j<=180;j++){let a=notch+gap+j/180*(TAU-gap*2);pts.push([Math.cos(a)*rad(a),Math.sin(a)*rad(a)])}g.save();g.translate(2,7);path(pts,p.water[0]+'68');g.restore();path(pts,colors[0]);g.save();g.clip();padFinish(g,ctx.tx,p,s);g.globalAlpha=ctx.tx.key==='dry'?.66:.35;for(let j=0;j<23;j++){let a=notch+gap+j*(TAU-gap*2)/22,rv=rad(a),bend=.055*Math.sin(j);let curve=[];for(let k=0;k<=10;k++){let t=k/10,ang=a+bend*Math.sin(t*Math.PI);curve.push([t*rv*Math.cos(ang),t*rv*Math.sin(ang)])}path(curve,colors[1],true,j%3?1.2:2.5);for(let k=0;k<4;k++){let t=.3+.15*k;line(t*rv*Math.cos(a),t*rv*Math.sin(a),(t+.16)*rv*Math.cos(a+.09),(t+.16)*rv*Math.sin(a+.09),colors[1],.7)}}for(let k=0;k<1700;k++){let px=bet(-s,s),py=bet(-s,s);line(px,py,px+bet(.4,4),py-1,'#f4e4aa27',1)}g.restore();oval(0,0,s*.033,s*.025,colors[1]);g.restore()}
 pad(1040,90,144,-.17,[p.leaves[0],p.vein]);pad(540,-20,135,.15,[p.leaves[1],p.vein]);pad(112,237,168,-.21,[p.leaves[2],p.vein]);pad(286,720,249,-.15,[p.leaves[0],p.vein]);pad(-35,650,251,.29,[p.leaves[1],p.vein]);pad(959,661,180,-.31,[p.leaves[0],p.vein]);
 // Local coordinates use the point where the stem meets the blossom as the origin.
 function flower(x,y,size,bud,sideView=false){
  ctx.subject(x,y,size*(bud?45:118));
  g.save();g.translate(x,y);g.scale(size,size);
  g.strokeStyle=p.stem;g.lineWidth=4.2;g.beginPath();g.moveTo(0,1);
- g.bezierCurveTo(8,43,26,118,16,174);g.stroke();ripple(16,175,17);
+ g.bezierCurveTo(8,43,26,118,16,174);g.stroke();
+ const ratio=surfaceRatio(y+size*175);
+ g.save();g.globalAlpha=.30;g.strokeStyle=mix(p.stem,p.water[1],.48);g.lineWidth=2.2;
+ for(let j=0;j<8;j++){
+  const yy=177+j*2.8,xx=16+Math.sin(j*1.9)*2;
+  g.beginPath();g.moveTo(xx-1.3-j*.13,yy);g.lineTo(xx+2+j*.23,yy);g.stroke();
+ }
+ g.restore();ripple(16,175,17,ratio,true);
  g.rotate(bud?-.14:sideView?-.20:.06);
  if(sideView)g.scale(.82,1.06);
  const blush=p.petal[0],ivory=mix(p.petal[1],'#fff7e6',.48);
@@ -388,10 +470,32 @@ for(let y=0;y<H;y+=2){g.save();g.translate(cur(y),y);g.fillStyle=sea;g.fillRect(
 reflectedLight(g,W,H,p,v,.70,.54,'coast');
 waterMarks(g,ctx.tx,p,{shore:cur});const inner=[];for(let y=-15;y<=820;y+=3)inner.push([cur(y),y]);path([[-20,-15],...inner,[-20,820]],ink.c12);g.save();g.clip();sandFinish(g,ctx.tx,p);g.restore();
 for(let i=0;i<11000;i++){let x=bet(0,W),y=bet(0,H);if(x<cur(y)){line(x,y,x+bet(1,3),y+1,ink.c5,.8);continue}line(x,y,x+bet(1,10),y-bet(.4,3),ink.c13,1)}
-for(let offset=2;offset<570;offset+=bet(9,16)){const pts=[];for(let y=-10;y<=820;y+=3){let wav=offset*.18*Math.sin(y/80+offset/70)+4*Math.sin(y/17+offset/24);pts.push([cur(y)+offset+wav,y])}path(pts,offset<20?ink.c7:pick([ink.c6,ink.c0,ink.c11]),true,bet(.85,2.1))}
-for(const offset of [9,91,206,374]){const edge=y=>cur(y)+offset+offset*.14*Math.sin(y/80+offset/70)+7*Math.sin(y/17+offset/24)+3*Math.sin(y/5+.2);
-let pts=[];for(let y=-10;y<=820;y+=2)pts.push([edge(y),y]);path(pts,offset===9?ink.c16:ink.c10,true,offset===9?6:3.7);
-for(let k=0;k<(offset===9?4200:2400);k++){let y=bet(0,H),wide=(.35+.65*(1+Math.sin(y/57+offset))/2)*(offset===9?27:24),x=edge(y)+wide*(r()**1.7);oval(x,y,bet(.5,2.4),bet(.45,1.55),pick([ink.c15,ink.c8,ink.c14]))}}
+const waves=random(ctx.seed^0x347af),phaseA=waves()*TAU,phaseB=waves()*TAU;
+const swell=88+waves()*120, chop=20+waves()*27;
+const bend=y=>Math.sin(y/swell+phaseA)*.10+Math.sin(y/chop+phaseB)*.035;
+for(let offset=2;offset<570;offset+=bet(9,16)){
+ const pts=[];for(let y=-10;y<=820;y+=3)pts.push([cur(y)+offset*(1+bend(y))+2*Math.sin(y/chop+offset/41+phaseA),y]);
+ path(pts,offset<20?ink.c7:pick([ink.c6,ink.c0,ink.c11]),true,bet(.85,2.1));
+}
+let offset=5+waves()*7;
+for(let band=0;band<4;band++){
+ if(band)offset+=43+band*19+waves()*91;
+ const phase=waves()*TAU,spacing=80+waves()*110,seed=waves()*1000;
+ const edge=y=>cur(y)+offset*(1+bend(y))+3*Math.sin(y/chop+phase)+2*noise(y/8,seed);
+ const breaker=y=>Math.max(0,Math.min(1,(noise(y/spacing,seed+73)-.28)*2.4+.16*Math.sin(y/32+phase)+(band===0?.18:0)));
+ // Paint tapered strips of breaking foam, separated by stretches of clear water.
+ const crest=[],back=[],width=band===0?6.5:4.4;
+ for(let y=-10;y<=822;y+=2){
+  const x=edge(y),foam=breaker(y)*width;
+  crest.push([x,y]);back.push([x+foam,y]);
+ }
+ path(crest.concat(back.reverse()),ink.c16);
+ for(let k=0;k<(band===0?4200:2400);k++){
+  const y=bet(0,H),strength=breaker(y),spread=5+strength*28;
+  const x=edge(y)+spread*r()**1.7,rx=bet(.5,2.4),ry=bet(.45,1.55),color=pick([ink.c15,ink.c8,ink.c14]);
+  if(strength>.08 && k%13/13<strength)oval(x,y,rx,ry,color);
+ }
+}
 const stonePalette=p;function crag(x,y,w,h){const p=[[-.95,-.05],[-.72,-.66],[-.19,-1],[.38,-.72],[.87,-.36],[1,.31],[.32,.67],[-.35,1],[-.83,.55]].map(([a,b])=>[x+a*w,y+b*h]);g.save();g.translate(4,6);path(p,ink.c3);g.restore();path(p,ink.c1);path([p[0],p[1],p[2],p[3],[x+.06*w,y-.04*h],[x-.46*w,y+.28*h]],ink.c4);path([p[3],p[4],p[5],p[6],[x+.06*w,y-.04*h]],ink.c2);
 g.save();g.beginPath();p.forEach(([xx,yy],i)=>i?g.lineTo(xx,yy):g.moveTo(xx,yy));g.closePath();g.clip();g.translate(x,y);rockFinish(g,ctx.tx,stonePalette,w,h);g.restore();for(let j=0;j<105;j++){let u=bet(-.48,.48)*w,v=bet(-.45,.42)*h;line(x+u,y+v,x+u+bet(.8,3),y+v-1,ink.c9,1)}}
 for(const y of [bet(115,225),bet(630,737)]){let x=Math.max(30,cur(y)-bet(60,180)),s=bet(42,89);crag(x,y,s,s*.62);if(r()<.8)crag(x+s*.95,y+bet(25,43),s*.39,s*.28)}
@@ -440,11 +544,10 @@ const leafRandom=rng(seed^0x4da3),wind=side*(leafRandom()-.35);
 for(let j=0;j<42;j++){
  const bx=rnd()*170-105,by=rnd()*20,tx=bx+(rnd()-.46)*134,ty=-55-rnd()*145;
  c.strokeStyle=p.near;c.lineWidth=1+rnd()*2;
- const bend=night?(wind*18+(leafRandom()-.5)*31):-7;
+ const bend=wind*18+(leafRandom()-.5)*31;
  const cx=bx+bend,cy=ty*.60;
- c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(cx,cy,tx,ty);if(!night||j%3===0)c.stroke();
+ c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(cx,cy,tx,ty);if(j%3===0)c.stroke();
  if(j%3===0){
-  if(night){
    const length=19+leafRandom()*16;
    const lean=(tx-cx)*.28+wind*10+(leafRandom()-.5)*23;
    const spread=4+leafRandom()*4, count=5+Math.floor(leafRandom()*5);
@@ -460,16 +563,14 @@ for(let j=0;j<42;j++){
     c.quadraticCurveTo(x+sign*reach*.80,y-rise*.15,x+sign*reach,y-rise);
     c.quadraticCurveTo(x+sign*reach*.18,y-rise*.71,x,y);c.fill();
    }
-  }else{
-   for(let i=0;i<15;i++){let f=i/15,xx=tx+f*10,yy=ty-f*26;line(xx,yy,xx-4-Math.sin(f*Math.PI)*6,yy-5,p.near,1.4);line(xx,yy,xx+2+Math.sin(f*Math.PI)*5,yy-6,p.near,1.2)}
-  }
+
  }else{
-  const bladeWidth=night?3+leafRandom()*9:8;
-  const bow=night?(tx-bx)*.33+wind*24+(leafRandom()-.5)*46:1;
+  const bladeWidth=3+leafRandom()*9;
+  const bow=(tx-bx)*.33+wind*24+(leafRandom()-.5)*46;
   c.fillStyle=p.near;c.beginPath();c.moveTo(bx,by);
   c.quadraticCurveTo(bx+bow+bladeWidth/2,ty*.56,tx,ty);
   c.quadraticCurveTo(bx+bow-bladeWidth/2,ty*.58,bx,by);c.fill();
-  if(night && j%4===1){
+  if(j%4===1){
    // Root each side leaf on the curved stem, with the blade opening away from it.
    const t=.30+leafRandom()*.29, u=1-t;
    const x=u*u*bx+2*u*t*(bx+bow)+t*t*tx,y=u*u*by+2*u*t*(ty*.57)+t*t*ty;

@@ -80,6 +80,9 @@ footer span{display:flex;align-items:center;gap:8px}footer img{width:19px;height
 .sitting .dial{display:block;width:100%;height:100%}.track{stroke:var(--line);stroke-width:1}
 #progress{stroke:var(--clay);stroke-width:1.3}
 .sitting .readout{position:absolute;inset:0;flex-direction:column;justify-content:center;align-items:center}
+#settlingGuide{max-width:32em;margin:0 0 20px;text-align:center}
+#settlingGuide p{margin:4px 0;line-height:1.45}
+#settlingGuide p:nth-child(2){font:clamp(20px,3vw,25px)/1.2 var(--serif);color:var(--ink);margin:9px 0}
 .sitting #digits{font-size:64px}.sitting #phase{font:600 11px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
 .intro{padding:48px 0 28px}.intro p{margin-top:12px}
 .galleryDay,.empty{border-top:1px solid var(--line);padding:20px 0 34px}

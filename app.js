@@ -94,16 +94,28 @@ const presets=[5,10,15,20];let duration=read('duration',10),active=read('timer')
 if(!Number.isInteger(duration)||duration<1||duration>180)duration=10;
 const journalDay=()=>dateKey();
 function remaining(){return active?Math.max(0,active.deadline?active.deadline-Date.now():active.left):duration*60000}
+const settlingMs=10000;
+let displayedPhase='';
 function timerDisplay(){
- const ms=remaining(),sec=Math.ceil(ms/1000);
- $('digits').textContent=active?Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'):duration;
- $('progress').style.strokeDasharray=(100*ms/((active?.minutes??duration)*60000))+' 100';
- $('phase').textContent=active?(active.deadline?'Sitting':'Paused'):'min';
+ const guideMs=Math.max(0,(active?.startsAt||0)-Date.now());
+ const phase=guideMs?'Settling in':active?(active.deadline?'Sitting':'Paused'):'min';
+ const ms=guideMs||remaining(),sec=Math.ceil(ms/1000);
+ const total=guideMs?settlingMs:(active?.minutes??duration)*60000;
+ $('digits').textContent=guideMs?sec:active?Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'):duration;
+ $('progress').style.strokeDasharray=(100*ms/total)+' 100';
+ if(phase===displayedPhase)return;
+ const moveFocus=document.activeElement===$('skipGuide')||document.activeElement===$('settlingGuide');
+ displayedPhase=phase;
+ $('phase').textContent=phase;
+ $('settlingGuide').hidden=!guideMs;
+ $('skipGuide').hidden=!guideMs;
+ $('begin').hidden=!!guideMs;
+ $('begin').innerHTML=active?(active.deadline?icon('pause')+'Pause':icon('play')+'Resume'):icon('play')+'Begin sitting';
+ if(!guideMs&&moveFocus)$('begin').focus({preventScroll:true});
 }
 function renderTimer(){
  document.body.classList.toggle('sitting',!!active);
  timerDisplay();$('choices').hidden=!!active;$('end').hidden=!active;
- $('begin').innerHTML=active?(active.deadline?icon('pause')+'Pause':icon('play')+'Resume'):icon('play')+'Begin sitting';
  document.querySelectorAll('[data-min]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.min)===duration));$('custom').setAttribute('aria-pressed',!presets.includes(duration));$('custom').querySelector('span').textContent=presets.includes(duration)?'Custom':duration+' min';$('bell').checked=read('bell',true)}
 function setDuration(n){duration=n;write('duration',n);renderTimer()}
 document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>setDuration(Number(b.dataset.min)));
@@ -136,8 +148,30 @@ function chime(){
  if($('bell').checked&&audioCtx?.state==='running')strikeBowl(audioCtx);
 }
 $('bell').onchange=()=>{write('bell',$('bell').checked);primeAudio()};
-$('begin').onclick=()=>{primeAudio();active=read('timer');if(active?.deadline&&remaining()<=0){tick();return}
- if(!active)active={minutes:duration,deadline:Date.now()+duration*60000};else if(active.deadline)active={minutes:active.minutes,left:remaining()};else active={minutes:active.minutes,deadline:Date.now()+active.left};write('timer',active);renderTimer()};
+$('begin').onclick=()=>{
+ primeAudio();active=read('timer');
+ if(active?.deadline&&remaining()<=0){tick();return}
+ if(!active){
+  const startsAt=Date.now()+settlingMs;
+  active={minutes:duration,startsAt,deadline:startsAt+duration*60000};
+ }else if(active.startsAt>Date.now()){
+  renderTimer();return;
+ }else if(active.deadline){
+  active={minutes:active.minutes,left:remaining()};
+ }else{
+  active={minutes:active.minutes,deadline:Date.now()+active.left};
+ }
+ write('timer',active);renderTimer();
+ if(!$('settlingGuide').hidden)$('settlingGuide').focus({preventScroll:true});
+};
+$('skipGuide').onclick=()=>{
+ active=read('timer');
+ if(active?.startsAt>Date.now()){
+  active={minutes:active.minutes,deadline:Date.now()+active.minutes*60000};
+  write('timer',active);
+ }
+ renderTimer();
+};
 $('end').onclick=()=>$('endDialog').showModal();$('confirmEnd').onclick=()=>{active=null;write('timer',null);$('endDialog').close();renderTimer()};
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function newVerse(){const last=records();let candidates=VERSES.filter(v=>!last.slice(0,VERSES.length-1).some(r=>r.verse===v.verse));return candidates[Math.floor(Math.random()*candidates.length)].verse}

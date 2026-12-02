@@ -42,8 +42,8 @@ for(const name of ['Rain pond','Bamboo path','Raked sand','Tidal lines','Mountai
  artwork.push([name,name+' · woodblock print','#f4efdd','#314238','#855735']);
 }
 const drawTiers=[
- {weight:99,arts:[9,10,11,12,13]},
- {weight:1,arts:[animatedTide]}
+ {weight:95,arts:[9,10,11,12,13]},
+ {weight:5,arts:[animatedTide]}
 ];
 function drawArt(previous,random=Math.random){
  let roll=random()*100;

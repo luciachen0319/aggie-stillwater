@@ -1,0 +1,126 @@
+// Excerpts from F. Max Müller's 1881 public-domain translation.
+// Reflections are contemporary practice notes written for Stillwater.
+const VERSE_SOURCE = "https://en.wikisource.org/wiki/Dhammapada_(Muller)";
+const TRANSLATOR = "F. Max Müller";
+const VERSES = [
+  {
+    verse: 82,
+    quote: "Wise people, after they have listened to the laws, become serene, like a deep, smooth, and still lake.",
+    reflection: "The lake is an image of a mind that has taken a teaching to heart. Bring one line from your reading into the next conversation, and give the other person time to finish."
+  },
+  {
+    verse: 35,
+    quote: "A tamed mind brings happiness.",
+    reflection: "A wandering mind gives you a place to begin. Each time you notice that you have drifted, gently feel the next breath all the way out."
+  },
+  {
+    verse: 5,
+    quote: "Hatred ceases by love",
+    reflection: "Recall a small hurt that keeps replaying. Before you answer it again in your head, see if you can wish both yourself and the other person a moment of peace."
+  },
+  {
+    verse: 122,
+    quote: "Even by the falling of water-drops a water-pot is filled",
+    reflection: "The verse compares small good deeds to drops collecting in a jar. Think of one small kindness you received today and one you could pass along."
+  },
+  {
+    verse: 81,
+    quote: "As a solid rock is not shaken by the wind, wise people falter not amidst blame and praise.",
+    reflection: "A compliment and a criticism can each keep us occupied for hours. Feel the floor beneath your feet as you notice what either one stirs in you."
+  },
+  {
+    verse: 80,
+    quote: "Wise people fashion themselves.",
+    reflection: "The verse places practice alongside the work of carpenters and arrow makers. Choose one gesture to work on today, perhaps letting someone finish a sentence."
+  },
+  {
+    verse: 55,
+    quote: "The perfume of virtue is unsurpassed.",
+    reflection: "Think of someone whose quiet generosity stayed with you long after you parted. What do you remember about the particular thing they did?"
+  },
+  {
+    verse: 49,
+    quote: "As the bee collects nectar and departs without injuring the flower, or its colour or scent, so let a sage dwell in his village.",
+    reflection: "A bee draws nourishment while leaving the flower intact. As you leave your seat, consider one shared space you could leave ready for the next person."
+  },
+  {
+    verse: 63,
+    quote: "The fool who knows his foolishness, is wise at least so far.",
+    reflection: "There is relief in being able to say that you do not know. Make room for one honest question the next time you feel pressed to have an answer."
+  },
+  {
+    verse: 26,
+    quote: "The wise man keeps earnestness as his best jewel.",
+    reflection: "Earnestness can be as ordinary as keeping a promise to sit for a few minutes. Notice the care it took to make time for this practice today."
+  },
+  {
+    verse: 43,
+    quote: "A well-directed mind will do us greater service.",
+    reflection: "Consider the thoughts you return to between classes or on your way home. Which of them help you meet the next person with patience?"
+  },
+  {
+    verse: 36,
+    quote: "Thoughts well guarded bring happiness.",
+    reflection: "An irritation can grow while you silently rehearse what to say. Catching it early gives you a moment to choose the words you actually want to use."
+  },
+  {
+    verse: 54,
+    quote: "The odour of good people travels even against the wind",
+    reflection: "An act of care can reach someone you never meet. Recall a kindness you learned from another person and notice where it has travelled since."
+  },
+  {
+    verse: 118,
+    quote: "If a man does what is good, let him do it again",
+    reflection: "Recall one helpful thing you did almost without thinking. Look for another small occasion to do it deliberately."
+  },
+  {
+    verse: 96,
+    quote: "His thought is quiet, quiet are his word and deed",
+    reflection: "The verse traces stillness from a thought into speech and action. When you get up, carry that attention into one ordinary movement, such as setting down a cup."
+  },
+  {
+    verse: 158,
+    quote: "Let each man direct himself first to what is proper, then let him teach others",
+    reflection: "Bring to mind a piece of advice you often give. Find one chance to try it yourself today and see what the experience teaches you."
+  },
+  {
+    verse: 327,
+    quote: "Be not thoughtless, watch your thoughts!",
+    reflection: "During your next pause, notice the thought that is already there. You can look at it for a moment before deciding whether to follow it."
+  },
+  {
+    verse: 333,
+    quote: "Pleasant is virtue lasting to old age, pleasant is a faith firmly rooted",
+    reflection: "Think of an older person whose way of treating people you would like to learn. What small habit of theirs could you practise this week?"
+  },
+  {
+    verse: 13,
+    quote: "As rain breaks through an ill-thatched house, passion will break through an unreflecting mind.",
+    reflection: "A roof is tended a little at a time. Notice one situation in which you tend to react quickly, and picture the pause you might take when it comes again."
+  },
+  {
+    verse: 60,
+    quote: "Long is a mile to him who is tired",
+    reflection: "The verse begins with how differently the same distance feels to a tired traveller. Notice how your own condition colours the task ahead of you, and make room for an unhurried breath."
+  },
+  {
+    verse: 16,
+    quote: "He delights and rejoices, when he sees the purity of his own work.",
+    reflection: "Take a moment to remember an action you can look back on gladly. Let yourself feel what it was like to act with care."
+  },
+  {
+    verse: 78,
+    quote: "Have virtuous people for friends",
+    reflection: "Think of a friend who helps you become more patient or generous. Consider making time to sit, walk, or share a meal together."
+  },
+  {
+    verse: 27,
+    quote: "He who is earnest and meditative, obtains ample joy.",
+    reflection: "See if there was a moment of simple enjoyment in sitting today. It may have been as small as the ease of setting your shoulders down."
+  },
+  {
+    verse: 331,
+    quote: "If an occasion arises, friends are pleasant",
+    reflection: "Remember a particular moment when someone's company made a hard day easier. A short message of thanks can acknowledge that moment."
+  }
+];

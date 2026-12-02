@@ -435,7 +435,52 @@ if(type===0){
 if(type===1){let x=bet(430,680),y=bet(575,652);ctx.subject(x,y,27);poly([[x-22,y],[x+26,y-1],[x+16,y+5],[x-15,y+6]],p.ink);line(x+3,y-2,x+3,y-47,p.ink,1.4);poly([[x+1,y-44],[x-18,y-6],[x+1,y-7]],colors.petal[1]);for(let i=0;i<8;i++){c.globalAlpha=.3;line(x-17+i*2,y+9+i*2,x+19-i,y+9+i*2,p.tree,1)}c.globalAlpha=1}
 // A foreground reed plate can be switched independently from the mountain block.
 rnd=rng(seed+867);const side=night?1:-1;const ox=night?970:44; if(type===2)ctx.subject(ox,H,106); c.save();c.translate(ox,H+6);c.scale(side,1);
-for(let j=0;j<42;j++){let bx=rnd()*170-105,by=rnd()*20,tx=bx+(rnd()-.46)*134,ty=-55-rnd()*145;c.strokeStyle=p.near;c.lineWidth=1+rnd()*2;c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx-7,ty*.60,tx,ty);c.stroke();if(j%3===0){for(let i=0;i<15;i++){let f=i/15,xx=tx+f*10,yy=ty-f*26;line(xx,yy,xx-4-Math.sin(f*Math.PI)*6,yy-5,p.near,1.4);line(xx,yy,xx+2+Math.sin(f*Math.PI)*5,yy-6,p.near,1.2)}}else{c.fillStyle=p.near;c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx+5,ty*.56,tx,ty);c.quadraticCurveTo(bx-3,ty*.58,bx,by);c.fill()}}
+// Keep the stem layout tied to the original seed; leaf cuts have their own stream.
+const leafRandom=rng(seed^0x4da3),wind=side*(leafRandom()-.35);
+for(let j=0;j<42;j++){
+ const bx=rnd()*170-105,by=rnd()*20,tx=bx+(rnd()-.46)*134,ty=-55-rnd()*145;
+ c.strokeStyle=p.near;c.lineWidth=1+rnd()*2;
+ const bend=night?(wind*18+(leafRandom()-.5)*31):-7;
+ const cx=bx+bend,cy=ty*.60;
+ c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(cx,cy,tx,ty);if(!night||j%3===0)c.stroke();
+ if(j%3===0){
+  if(night){
+   const length=19+leafRandom()*16;
+   const lean=(tx-cx)*.28+wind*10+(leafRandom()-.5)*23;
+   const spread=4+leafRandom()*4, count=5+Math.floor(leafRandom()*5);
+   c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+lean*.30,ty-length*.54,tx+lean,ty-length);
+   c.lineWidth=1.1;c.stroke();
+   for(let i=0;i<count*2;i++){
+    const t=(i+.35+leafRandom()*.45)/(count*2);
+    const x=tx+lean*(.6*t+.4*t*t),y=ty-length*(1.08*t-.08*t*t);
+    const sign=i%2?1:-1;
+    const reach=spread*(.25+.75*Math.sin(Math.PI*t))*(.67+.57*leafRandom());
+    const rise=(2+reach)*(.6+.75*leafRandom());
+    c.fillStyle=p.near;c.beginPath();c.moveTo(x,y);
+    c.quadraticCurveTo(x+sign*reach*.80,y-rise*.15,x+sign*reach,y-rise);
+    c.quadraticCurveTo(x+sign*reach*.18,y-rise*.71,x,y);c.fill();
+   }
+  }else{
+   for(let i=0;i<15;i++){let f=i/15,xx=tx+f*10,yy=ty-f*26;line(xx,yy,xx-4-Math.sin(f*Math.PI)*6,yy-5,p.near,1.4);line(xx,yy,xx+2+Math.sin(f*Math.PI)*5,yy-6,p.near,1.2)}
+  }
+ }else{
+  const bladeWidth=night?3+leafRandom()*9:8;
+  const bow=night?(tx-bx)*.33+wind*24+(leafRandom()-.5)*46:1;
+  c.fillStyle=p.near;c.beginPath();c.moveTo(bx,by);
+  c.quadraticCurveTo(bx+bow+bladeWidth/2,ty*.56,tx,ty);
+  c.quadraticCurveTo(bx+bow-bladeWidth/2,ty*.58,bx,by);c.fill();
+  if(night && j%4===1){
+   // Root each side leaf on the curved stem, with the blade opening away from it.
+   const t=.30+leafRandom()*.29, u=1-t;
+   const x=u*u*bx+2*u*t*(bx+bow)+t*t*tx,y=u*u*by+2*u*t*(ty*.57)+t*t*ty;
+   const dir=leafRandom()<.5?-1:1,dx=dir*(13+leafRandom()*22)+wind*8,dy=-(17+leafRandom()*32);
+   const width=2+leafRandom()*3,arch=.55+leafRandom()*.28;
+   c.beginPath();c.moveTo(x,y);
+   c.quadraticCurveTo(x+dx*.51+dir*width,y+dy*arch,x+dx,y+dy);
+   c.quadraticCurveTo(x+dx*.35-dir*width,y+dy*arch,x,y);c.fill();
+  }
+ }
+}
 c.restore();
 c.restore()}
 

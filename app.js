@@ -120,7 +120,31 @@ document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>setDuration(Num
 $('custom').onclick=()=>{$('minutes').value=duration;$('customDialog').showModal();$('minutes').select()};
 $('customForm').onsubmit=e=>{e.preventDefault();if($('minutes').checkValidity()){setDuration(Number($('minutes').value));$('customDialog').close()}};
 function primeAudio(){if(!$('bell').checked)return;try{const Audio=window.AudioContext||window.webkitAudioContext;audioCtx??=new Audio();audioCtx.resume().catch(()=>{})}catch{}}
-function chime(){if(!$('bell').checked||!audioCtx||audioCtx.state!=='running')return;const t=audioCtx.currentTime;[432,864,1299].forEach((hz,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.13/(i+1),t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+3.2-i*.35);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+3.3)})}
+function strikeBowl(context){
+ const start=context.currentTime;
+ // Each resonance fades at its own rate after one soft mallet strike.
+ const modes=[
+  {hz:164.81,level:.19,attack:.052,tail:5},
+  {hz:165.16,level:.028,attack:.064,tail:4.6},
+  {hz:412.3,level:.060,attack:.031,tail:3.8},
+  {hz:661.2,level:.026,attack:.023,tail:2.6},
+  {hz:987.8,level:.010,attack:.018,tail:1.3}
+ ];
+ for(const {hz,level,attack,tail} of modes){
+  const tone=context.createOscillator(),envelope=context.createGain();
+  tone.frequency.value=hz;
+  envelope.gain.setValueAtTime(0,start);
+  envelope.gain.linearRampToValueAtTime(level,start+attack);
+  envelope.gain.exponentialRampToValueAtTime(level*.006,start+tail-.12);
+  envelope.gain.linearRampToValueAtTime(0,start+tail);
+  tone.connect(envelope);envelope.connect(context.destination);
+  tone.onended=()=>{tone.disconnect();envelope.disconnect()};
+  tone.start(start);tone.stop(start+tail);
+ }
+}
+function chime(){
+ if($('bell').checked&&audioCtx?.state==='running')strikeBowl(audioCtx);
+}
 $('bell').onchange=()=>{write('bell',$('bell').checked);primeAudio()};
 $('begin').onclick=()=>{primeAudio();active=read('timer');if(active?.deadline&&remaining()<=0){tick();return}
  if(!active)active={minutes:duration,deadline:Date.now()+duration*60000};else if(active.deadline)active={minutes:active.minutes,left:remaining()};else active={minutes:active.minutes,deadline:Date.now()+active.left};write('timer',active);renderTimer()};
@@ -136,7 +160,7 @@ function complete(sit){const key=dateKey(new Date(sit.deadline));let card=read('
   if(card)write('day.'+key+'.'+(card.finished||'first'),card);
   card=next;write('day.'+key,card)
  }
- active=null;write('timer',null);if($('endDialog').open)$('endDialog').close();renderTimer();renderJournal();chime();$('announce').textContent='Session complete. Your daily card is ready.';showCard(card)}
+ active=null;write('timer',null);if($('endDialog').open)$('endDialog').close();chime();renderTimer();renderJournal();$('announce').textContent='Session complete. Your daily card is ready.';showCard(card)}
 function tick(){if(displayedDay!==journalDay())renderJournal();if(active?.deadline&&remaining()<=0){const saved=read('timer');if(saved?.deadline===active.deadline)complete(saved);else{active=saved;renderTimer()}}else timerDisplay()}
 function renderJournal(){const key=journalDay();displayedDay=key;const card=read('day.'+key);$('today').textContent=dateLabel(key,{weekday:'long',month:'long',day:'numeric'});$('today').classList.toggle('stamped',!!card);$('today').dateTime=key;
  heroCard=card||dailyPreview(key);renderHero();$('cardStatus').textContent=card?'Latest print':'Daily print preview';

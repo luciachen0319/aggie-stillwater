@@ -1009,9 +1009,9 @@ function makeParkPrint(width=1080) {
   return canvas;
 }
 
-window.makeStudioPrint=function(scene,seed,width){
+window.makeStudioPrint=function(scene,seed,width,height=width*2){
  const r=random(seed), pick=n=>Math.floor(r()*n);
- const canvas=createCanvas(width,width*2);
+ const canvas=createCanvas(width,height);
  const palette=palettes[pick(palettes.length)];
  const light={mode:pick(lights.length),angle:pick(360),mid:.30+r()*.40};
  const card={scene,type:pick(scenes[scene].variants.length),seed,flip:r()<.5};

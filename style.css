@@ -170,3 +170,21 @@ dialog p{color:var(--muted)}
  #reveal{width:min(100vw,570px)}#wallArt,#wallSurf{object-fit:contain}
  .wallTools{padding:18px 14px 7px}.wallVerse blockquote{font-size:17px}.wallVerse cite{margin:3px 0}
 }
+
+/* A quiet pause between the dial and the three cues. */
+body:has(#settlingGuide:not([hidden])) .clock {
+  width:clamp(164px,27vh,222px); margin-bottom:14px;
+}
+#settlingGuide {width:min(100%,34rem); max-width:none; margin:0 0 28px; outline:none}
+#settlingGuide:focus {outline:none}
+#settlingGuide .watermark {display:block;overflow:visible;margin:0 auto 16px;width:76px;height:18px;color:#978a74}
+#settlingCues {gap:7px;font:400 clamp(.94rem,2vw,1.15rem)/1.48 var(--serif);color:#443e35}
+.timerpanel:has(#settlingGuide:not([hidden])) {width:100%}
+.sitting .board:has(#settlingGuide:not([hidden])) {margin-block:24px}
+body:has(#settlingGuide:not([hidden])) #skipGuide {background:var(--ink)}
+@media(max-width:650px){
+  #settlingGuide {width:calc(100vw - 26px);margin-bottom:24px}
+  #settlingCues {font-size:clamp(.875rem,4.1vw,1.05rem)}
+  .sitting #practice .board:has(#settlingGuide:not([hidden])) {min-height:min(70dvh,550px);margin:18px 0}
+}
+@media(max-height:550px){body:has(#settlingGuide:not([hidden])) .clock {width:120px}}

@@ -95,6 +95,52 @@ if(!Number.isInteger(duration)||duration<1||duration>180)duration=10;
 const journalDay=()=>dateKey();
 function remaining(){return active?Math.max(0,active.deadline?active.deadline-Date.now():active.left):duration*60000}
 const settlingMs=10000;
+// Warp the two existing ink shapes so that their tapered edges survive the motion.
+const waveGuide = document.getElementById('settlingGuide');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const inkLines = Array.from(waveGuide.querySelectorAll('.watermark path'), path => {
+  return {path, outline: null, restingShape: path.getAttribute('d')};
+});
+let waveFrame = 0;
+
+function animatePreparationWater() {
+  const remainingMs = (active?.startsAt || 0) - Date.now();
+  if (remainingMs <= 0 || waveGuide.hidden || document.hidden ||
+      document.getElementById('practice').hidden || reducedMotion.matches) {
+    inkLines.forEach(({path, restingShape}) => path.setAttribute('d', restingShape));
+    return;
+  }
+  const t = Math.min(1, remainingMs / settlingMs);
+  // The phase advances quickly at first, then slows as the amplitude falls away.
+  const phase = 2 * Math.PI * (4.2 * (1 - t * t) + 0.9 * (1 - t));
+  inkLines.forEach((line, index) => {
+    const {path} = line;
+    if (!line.outline) {
+      const length = path.getTotalLength();
+      line.outline = Array.from({length: 96}, (_, i) => path.getPointAtLength(i * length / 96));
+    }
+    const shape = line.outline.map(({x, y}, i) => {
+      const angle = x * 0.095 - phase + index * 1.4;
+      const wave = Math.sin(angle) + 0.22 * Math.sin(1.65 * angle + 0.7);
+      const offset = (index === 0 ? 4.6 : 2.8) * t ** 1.65 * wave;
+      return (i === 0 ? 'M' : 'L') + x.toFixed(2) + ' ' + (y + offset).toFixed(2);
+    }).join(' ');
+    path.setAttribute('d', shape + 'Z');
+  });
+  waveFrame = requestAnimationFrame(animatePreparationWater);
+}
+
+function syncPreparationWater() {
+  cancelAnimationFrame(waveFrame);
+  animatePreparationWater();
+}
+const waveObserver = new MutationObserver(syncPreparationWater);
+for (const element of [waveGuide, document.getElementById('practice')]) {
+  waveObserver.observe(element, {attributes: true, attributeFilter: ['hidden']});
+}
+document.addEventListener('visibilitychange', syncPreparationWater);
+reducedMotion.addEventListener('change', syncPreparationWater);
+
 let displayedPhase='';
 function timerDisplay(){
  const guideMs=Math.max(0,(active?.startsAt||0)-Date.now());

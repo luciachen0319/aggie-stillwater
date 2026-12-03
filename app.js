@@ -416,14 +416,13 @@ function wirePrintFlip(card, flip, onChange) {
 const printFocus = $('printFocus');
 let returnTile = null;
 let disposeCarousel = () => {};
+let resumeLens = () => {};
 
-function openCollectionPrint(record, tile) {
+function openCollectionPrint(record, tile, from = tile.getBoundingClientRect(), thumbnail = tile.querySelector('img')?.getAttribute('src')) {
   clearFocusedPrint();
   returnTile = tile;
-  const from = tile.getBoundingClientRect();
   const article = collectionPrint(record);
   const card = article.querySelector('.flipCard');
-  const thumbnail = tile.querySelector('img').getAttribute('src');
   if (thumbnail) card.querySelector('img').src = thumbnail;
   $('focusContent').replaceChildren(article);
   printFocus.showModal();
@@ -451,6 +450,7 @@ printFocus.addEventListener('close', () => {
   // A close event may arrive after the user has already opened another print.
   if (printFocus.open) return;
   clearFocusedPrint();
+  resumeLens();
   returnTile?.focus({preventScroll:true});
   returnTile = null;
 });
@@ -507,6 +507,7 @@ function renderGallery(cards) {
           <feImage preserveAspectRatio="none" result="field"/><feDisplacementMap in="SourceGraphic" in2="field" xChannelSelector="R" yChannelSelector="G" scale="0"/>
         </filter></defs>
       </svg>
+      <div class="liquidStage" tabindex="0" role="group" aria-label="Browse prints with the arrow keys. Press Enter to open." hidden></div>
       <div class="ribbonLens"><div class="ribbonTrack"></div></div>
       <div class="ribbonControls"><button type="button" aria-label="Previous card">←</button>
         <span class="ribbonCount"></span><button type="button" aria-label="Next card">→</button></div>
@@ -547,8 +548,8 @@ function renderGallery(cards) {
     caption.querySelector('h2').textContent = printName(record.art);
     caption.querySelector('p').textContent = printMetadata(record);
     count.textContent = (i+1)+' / '+cards.length;
-    previous.disabled=!padding && i===0;
-    next.disabled=!padding && i===cards.length-1;
+    previous.disabled=countCards===1 || (!lens && !padding && i===0);
+    next.disabled=countCards===1 || (!lens && !padding && i===cards.length-1);
   }
   function move(i, smooth=false) {
     clearTimeout(snapTimer);
@@ -563,12 +564,47 @@ function renderGallery(cards) {
     move(Math.max(current,0));
     setRibbonLens(track,gallery.querySelector('feImage'),gallery.querySelector('feDisplacementMap'));
   }
-  const size = new ResizeObserver(resize);
-  size.observe(track);
-  reducedMotion.addEventListener('change',resize);
+  const stage=gallery.querySelector('.liquidStage');
+  const native=gallery.querySelector('.ribbonLens');
+  let lens=null, failed=false;
+  function useNative() {
+    lens?.destroy();
+    lens=null;
+    stage.hidden=true;
+    native.hidden=false;
+    if (printFocus.open && returnTile===stage) returnTile=tileFor(current);
+    previous.disabled=!padding && current===0;
+    next.disabled=!padding && current===cards.length-1;
+    resize();
+  }
+  function chooseRenderer() {
+    if (!gallery.clientWidth || reducedMotion.matches || failed || !window.mountPrintLens) {
+      if (lens) useNative();
+      return;
+    }
+    if (lens) return;
+    stage.hidden=false;
+    try {
+      lens=window.mountPrintLens(stage,cards,picture,select,(index,from,src,flip)=>{
+        openCollectionPrint(cards[index],stage,from,src);
+        if (flip) $('focusContent').querySelector('.flip').click();
+      },()=>{
+        failed=true;
+        useNative();
+      },current);
+    } catch { failed=true; }
+    if (lens) { native.hidden=true; previous.disabled=next.disabled=countCards===1; }
+    else { failed=true; stage.replaceChildren(); useNative(); }
+  }
+  resumeLens=()=>lens?.resume();
+  const size = new ResizeObserver(()=>{ chooseRenderer(); if(!lens) resize(); });
+  size.observe(gallery);
+  reducedMotion.addEventListener('change',chooseRenderer);
   disposeCarousel = () => {
     size.disconnect();
-    reducedMotion.removeEventListener('change',resize);
+    lens?.destroy();
+    resumeLens=()=>{};
+    reducedMotion.removeEventListener('change',chooseRenderer);
     cancelAnimationFrame(frame);
     clearTimeout(snapTimer);
   };
@@ -586,8 +622,8 @@ function renderGallery(cards) {
       }
     });
   };
-  previous.onclick=()=>move(current-1,true);
-  next.onclick=()=>move(current+1,true);
+  previous.onclick=()=>lens ? lens.step(-1) : move(current-1,true);
+  next.onclick=()=>lens ? lens.step(1) : move(current+1,true);
   track.onkeydown=e=>{
     if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
     e.preventDefault();

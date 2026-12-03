@@ -242,3 +242,10 @@ body:has(#settlingGuide:not([hidden])) #skipGuide {background:var(--ink)}
 #focusContent{width:min(100%,max(170px,calc((100dvh - 182px)/2)),460px);margin:auto}
 #focusContent .flipCard{width:100%}
 #focusContent .printLinks{justify-content:space-between}
+
+/* FlexCarousel owns its two-pass canvas. Caption and flip views stay native. */
+.liquidStage{position:relative;width:100%;height:clamp(330px,64svh,590px);overflow:hidden;touch-action:pan-y pinch-zoom;outline-offset:-3px;user-select:none;-webkit-user-select:none;cursor:grab}
+.liquidStage canvas{position:absolute;inset:0;display:block}
+.liquidStage[data-hover="open"]{cursor:zoom-in}
+.liquidStage[data-dragging]{cursor:grabbing}
+@media(max-width:670px){.liquidStage{height:clamp(310px,56svh,480px)}}

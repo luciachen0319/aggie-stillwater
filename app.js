@@ -39,7 +39,7 @@ artwork.push(
  ['aggie-park','Across the Water · Moonlit ripples, reeds and a limestone cascade at Aggie Park','#f4eadd','#33364a','#885f39']
 );
 for(const name of ['Rain pond','Bamboo path','Raked sand','Tidal lines','Mountain lake','Low tide']){
- artwork.push([name,name+' · woodblock print','#f4efdd','#314238','#855735']);
+ artwork.push([name,name+' · woodblock-style card','#f4efdd','#314238','#855735']);
 }
 const drawTiers=[
  {weight:95,arts:[9,10,11,12,13]},
@@ -58,8 +58,8 @@ function drawArt(previous,random=Math.random){
 // Earlier releases also awarded this same Low Tide composition under ID 14.
 function isMovingTide(art){return art===animatedTide||art===stillTide}
 function edition(art,palette='Indigo Saffron'){
- if(isMovingTide(art))return 'Hidden · Moving print · '+palette;
- if(art===archivedZachry||art===aggiePark)return 'Rare campus print';
+ if(isMovingTide(art))return 'Hidden · Moving card · '+palette;
+ if(art===archivedZachry||art===aggiePark)return 'Rare campus card';
  return '';
 }
 const wallpaperWidth=1440;
@@ -90,7 +90,7 @@ function renderHero(){
  renderCardImage(img,heroCard,artbox);
 }
 new ResizeObserver(renderHero).observe(artbox);
-const presets=[5,10,15,20];let duration=savedDuration(),active=read('timer'),interval=null,audioCtx=null,displayedDay='';
+let duration=savedDuration(),active=read('timer'),interval=null,audioCtx=null,displayedDay='';
 function savedDuration(){
  const minutes=read('duration',0);
  return Number.isInteger(minutes)?Math.min(60,Math.max(0,minutes)):0;
@@ -123,16 +123,21 @@ function renderTimer(){
  $('digits').parentElement.hidden=!active;
  $('begin').disabled=!active && duration===0;
  timerDisplay();$('choices').hidden=!!active;$('end').hidden=!active;
- document.querySelectorAll('[data-min]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.min)===duration));$('custom').setAttribute('aria-pressed',duration>0&&!presets.includes(duration));$('custom').querySelector('span').textContent=duration&&!presets.includes(duration)?duration+' min':'Custom';$('bell').checked=read('bell',true)}
+ const choices=document.querySelectorAll('[data-min]');
+ for(const button of choices)button.setAttribute('aria-pressed',Number(button.dataset.min)===duration);
+ if(!active && duration && !Array.from(choices).some(b=>Number(b.dataset.min)===duration)){
+  $('begin').innerHTML=icon('play')+'Begin sitting · '+duration+' min';
+ }else if(!active){
+  $('begin').innerHTML=icon('play')+'Begin sitting';
+ }
+}
 function setDuration(n){
  const minutes=Math.min(60,Math.max(0,Math.round(n)));
  if(active||!Number.isFinite(minutes)||minutes===duration)return;
  duration=minutes;write('duration',duration);renderTimer();
 }
 document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>setDuration(Number(b.dataset.min)));
-$('custom').onclick=()=>{$('minutes').value=duration;$('customDialog').showModal();$('minutes').select()};
-$('customForm').onsubmit=e=>{e.preventDefault();if($('minutes').checkValidity()){setDuration(Number($('minutes').value));$('customDialog').close()}};
-function primeAudio(){if(!$('bell').checked)return;try{const Audio=window.AudioContext||window.webkitAudioContext;audioCtx??=new Audio();audioCtx.resume().catch(()=>{})}catch{}}
+function primeAudio(){try{const Audio=window.AudioContext||window.webkitAudioContext;audioCtx??=new Audio();audioCtx.resume().catch(()=>{})}catch{}}
 function strikeBowl(context){
  const start=context.currentTime;
  // Each resonance fades at its own rate after one soft mallet strike.
@@ -156,9 +161,8 @@ function strikeBowl(context){
  }
 }
 function chime(){
- if($('bell').checked&&audioCtx?.state==='running')strikeBowl(audioCtx);
+ if(audioCtx?.state==='running')strikeBowl(audioCtx);
 }
-$('bell').onchange=()=>{write('bell',$('bell').checked);primeAudio()};
 $('begin').onclick=()=>{
  primeAudio();active=read('timer');
  if(active?.deadline&&remaining()<=0){tick();return}
@@ -202,21 +206,18 @@ function renderJournal(){
  const key=journalDay(),cards=records();
  displayedDay=key;
  heroCard=cards[0]||null;
- $('today').textContent=dateLabel(key,{weekday:'long',month:'long',day:'numeric'});
- $('today').classList.toggle('stamped',heroCard?.date===key);
- $('today').dateTime=key;
- $('latestPrint').hidden=!heroCard;
+ $('latestCard').hidden=!heroCard;
  $('firstSitNote').hidden=!!heroCard;
  if(heroCard){
-  $('printDate').dateTime=heroCard.date;
-  $('printDate').textContent=dateLabel(heroCard.date,heroCard.date.slice(0,4)===key.slice(0,4)?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'});
-  $('printTitle').textContent=printName(heroCard.art);
+  $('cardDate').dateTime=heroCard.date;
+  $('cardDate').textContent=dateLabel(heroCard.date,heroCard.date.slice(0,4)===key.slice(0,4)?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'});
+  $('latestTitle').textContent=printName(heroCard.art);
   renderHero();
  }
  const monday=dateFrom(key);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);let doneCount=0;$('week').replaceChildren();
  for(let i=0;i<7;i++){const day=new Date(monday);day.setDate(day.getDate()+i);const k=dateKey(day),done=!!read('day.'+k);if(done)doneCount++;const node=document.createElement('div');node.className='day'+(k===key?' today':'')+(done?' done':'');node.setAttribute('aria-label',dateLabel(k,{weekday:'long',month:'long',day:'numeric'})+(done?', completed':k===key?', today':''));node.innerHTML='<span>'+dateLabel(k,{weekday:'short'})+'</span><b>'+(done?icon('check'):day.getDate())+'</b>';$('week').append(node)}
  $('weekcount').textContent=doneCount+' of 7 days practiced';renderGallery(cards)}
-$('openToday').onclick=()=>showCard(heroCard);
+$('latestCard').onclick=()=>showCard(heroCard);
 const galleryCards=new WeakMap();
 const pendingPrints=new Set();
 let galleryFrame=0;
@@ -295,7 +296,7 @@ function collectionPrint(record) {
   async function loadBack() {
     if (rendering || save.hasAttribute('href')) return;
     rendering = true;
-    status.textContent = 'Preparing print…';
+    status.textContent = 'Preparing card…';
     try {
       const png = await sharePrint(record);
       if (!article.isConnected) return;
@@ -305,7 +306,7 @@ function collectionPrint(record) {
       save.hidden = card.getAttribute('aria-pressed') !== 'true';
       status.textContent = '';
     } catch {
-      status.textContent = 'Could not load this print. Flip again to retry.';
+      status.textContent = 'Could not load this card. Flip again to retry.';
     } finally {
       rendering = false;
     }
@@ -466,14 +467,14 @@ function renderGallery(cards) {
     return;
   }
   gallery.innerHTML = `
-    <section class="printCarousel" aria-label="Collected prints" aria-roledescription="carousel">
+    <section class="printCarousel" aria-label="Collected cards" aria-roledescription="carousel">
       <div class="ribbonCaption" aria-live="polite"><h2></h2><p></p></div>
       <svg width="0" height="0" aria-hidden="true" class="lensDefs">
         <defs><filter id="ribbonBend" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
           <feImage preserveAspectRatio="none" result="field"/><feDisplacementMap in="SourceGraphic" in2="field" xChannelSelector="R" yChannelSelector="G" scale="0"/>
         </filter></defs>
       </svg>
-      <div class="liquidStage" tabindex="0" role="group" aria-label="Browse prints with the arrow keys. Press Enter to open." hidden></div>
+      <div class="liquidStage" tabindex="0" role="group" aria-label="Browse cards with the arrow keys. Press Enter to open." hidden></div>
       <div class="ribbonLens"><div class="ribbonTrack"></div></div>
       <div class="ribbonControls"><button type="button" aria-label="Previous card">←</button>
         <span class="ribbonCount"></span><button type="button" aria-label="Next card">→</button></div>
@@ -694,14 +695,13 @@ $('wallSave').onclick=async()=>{
  finally{if(card===revealCard)$('wallSave').disabled=false}
 };
 async function openVerse(card,src){view=card;const v=VERSES.find(v=>v.verse===card.verse),key=card.date;
- const url=hostedURL;
  $('resultDate').textContent=dateLabel(key,{month:'long',day:'numeric',year:'numeric'});$('resultDate').dateTime=key;
  $('quote').textContent='“'+v.quote+'”';$('cite').textContent=v.citation;
  $('reflection').textContent=v.reflection;$('source').href=v.source;
  $('source').textContent=v.credit+' · Read source ↗';
  $('shareStatus').textContent='';blob=null;$('save').disabled=true;$('share').disabled=true;
  if(!$('result').open)$('result').showModal();$('result').scrollTop=0;
- try{$('qr').replaceChildren(window.cardQR(url));const png=await sharePrint(card,src);if(view===card){blob=png;$('save').disabled=false;$('share').disabled=false}}catch{$('shareStatus').textContent='The share image could not be prepared. Close and reopen the card to retry.'}}
+ try{const png=await sharePrint(card,src);if(view===card){blob=png;$('save').disabled=false;$('share').disabled=false}}catch{$('shareStatus').textContent='The share image could not be prepared. Close and reopen the card to retry.'}}
 function filename(){return 'Stillwater-'+(view.finished||view.date)+'.png'}
 $('save').onclick=()=>{if(blob){window.downloadShareCard(blob,filename());$('shareStatus').textContent='Your card is ready to save.'}};
 $('share').onclick=async()=>{if(!blob)return;try{const file=new File([blob],filename(),{type:'image/png'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Stillwater · Daily reflection'});$('shareStatus').textContent='Card shared.'}else{window.downloadShareCard(blob,filename());$('shareStatus').textContent='Your PNG is ready to post on your favorite platform.'}}catch(e){if(e.name!=='AbortError')$('shareStatus').textContent='Use Save PNG to share the image.'}};

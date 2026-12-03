@@ -255,7 +255,7 @@ function drawCrestReflections(ctx,age,strength){
   ctx.closePath();ctx.clip();ctx.drawImage(moon,mx-160+dx,my-160+dy);ctx.restore();
  }
 }
-function draw(f,energy,now,prepAge=0){
+function draw(f,energy,now,prepAge=0,hint=null){
  const ctx=canvas.getContext('2d');ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
  const sec=reduced.matches?0:now*.001;
  const gust=energy*(.86+.21*Math.cos(prepAge*4.6)+.09*Math.sin(prepAge*8.1));
@@ -313,6 +313,10 @@ function draw(f,energy,now,prepAge=0){
    }
   }
   (optics || refractCanvas)(ctx,now,wakes.slice(-20));
+ }
+ if(hint){
+  refractCanvas(ctx,now,[{x:hint.x,y:hint.y,force:.8,amplitude:.58*hint.opacity,t:now-80}]);
+  drawHintCrest(ctx,hint);
  }
  // Wind combs the open water in broken travelling bands.
  if(gust>.015){
@@ -402,6 +406,39 @@ function preparationWind(age){
  if(age<1)return age*age*(3-2*age);
  return Math.max(0,(10-age)/9)**1.55;
 }
+// One quiet cue on the first visible practice screen.
+let hintDone=read('rippleSeen',false), hintStart=null, hintMarked=false;
+function rememberHint(){
+ if(!hintMarked && !hintDone){write('rippleSeen',true);hintMarked=true}
+}
+function dismissHint(){rememberHint();hintDone=true}
+function firstRipple(now){
+ if(hintDone)return null;
+ if(reduced.matches || session() || getMinutes()>0){dismissHint();return null}
+ if(hintStart===null)hintStart=now+680;
+ const u=(now-hintStart)/1650;
+ if(u<0)return null;
+ if(u>=1){dismissHint();return null}
+ rememberHint();
+ const travel=u*u*(3-2*u);
+ return {x:mx+radius-22+132*travel,y:my+22+5*Math.sin(Math.PI*u),
+  opacity:Math.sin(Math.PI*u)**.9,travel};
+}
+function drawHintCrest(ctx,hint){
+ const {x,y,opacity,travel}=hint,halfHeight=12+8*travel,tail=27+25*travel;
+ ctx.save();ctx.translate(x,y);ctx.globalAlpha=opacity*.57;
+ const ink=ctx.createLinearGradient(-tail,0,4,0);
+ ink.addColorStop(0,'rgba(194,219,209,0)');
+ ink.addColorStop(.65,'rgba(194,219,209,.68)');
+ ink.addColorStop(1,'#e9e3bd');
+ ctx.fillStyle=ink;ctx.beginPath();ctx.moveTo(-tail,-halfHeight);
+ ctx.bezierCurveTo(-.15*tail,-halfHeight*.84,9,-4,2,2);
+ ctx.quadraticCurveTo(-4,halfHeight*.76,-tail*.82,halfHeight);
+ ctx.quadraticCurveTo(-3,halfHeight*.42,0,0);
+ ctx.quadraticCurveTo(0,-halfHeight*.59,-tail,-halfHeight);ctx.fill();ctx.restore();
+}
+$('practice').addEventListener('pointerdown',dismissHint,{capture:true});
+$('practice').addEventListener('keydown',dismissHint,{capture:true});
 let frame=0,lastPaint=-Infinity,inView=true,drag=null;
 function paint(now,force=false){
  if(document.hidden || !inView || $('practice').hidden)return;
@@ -413,9 +450,7 @@ function paint(now,force=false){
  const minutes=sit?sit.minutes:getMinutes();
  const fraction=Math.min(1,minutes/60)*(editable||guide?1:Math.min(1,left/(sit.minutes*60000)));
  if(force || now-lastPaint>=(guide||ripples.length?32:sit?40:65)){
-  draw(fraction,energy,now,age);lastPaint=now;
-  const caption=fraction<=0?'New moon':fraction>=1?'Full moon':Math.abs(fraction-.5)<.001?'Half moon':fraction<.5?'Crescent moon':'Gibbous moon';
-  if($('moonCaption').textContent!==caption)$('moonCaption').textContent=caption;
+  draw(fraction,energy,now,age,firstRipple(now));lastPaint=now;
  }
 }
 function animate(now){

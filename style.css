@@ -1,7 +1,7 @@
 :root {
   color-scheme:dark;
-  --paper:#101917; --ink:#f1ead7; --muted:#b1c0b5; --line:#344741;
-  --moon:#e6d6a3; --pine:#27473e; --surface:#1b2c26;
+  --paper:#101b2b; --ink:#f1ead7; --muted:#b4c0ce; --line:#334657;
+  --moon:#e6d6a3; --pine:#27473e; --surface:#1d3042;
   --serif:Baskerville,"Iowan Old Style","Palatino Linotype",Georgia,serif;
   font:16px/1.5 "Avenir Next","Segoe UI",Arial,sans-serif;
   color:var(--ink); background:var(--paper); -webkit-text-size-adjust:100%;
@@ -35,8 +35,6 @@ h2{letter-spacing:-.04em;line-height:1.12}
 .board{display:grid;grid-template-columns:1fr 1fr;gap:clamp(35px,7vw,110px);align-items:center;margin:46px 0 42px}
 .timerpanel{display:flex;align-items:flex-start;flex-direction:column;padding:18px 0 22px 3%}
 .timerpanel h1{margin:18px 0 24px}
-#today{display:flex;gap:10px;align-items:center}
-.stamped::after{content:"✓";display:inline-grid;place-items:center;border:1px solid var(--moon);color:var(--moon);width:18px;height:18px;border-radius:2px;transform:rotate(-7deg)}
 .readout{display:flex;align-items:baseline;gap:9px}
 #digits{font:400 82px/1 var(--serif);letter-spacing:-.06em;font-variant-numeric:lining-nums tabular-nums}
 #phase{font:italic 32px var(--serif);color:var(--muted)}
@@ -45,19 +43,12 @@ h2{letter-spacing:-.04em;line-height:1.12}
 #choices button{min-height:42px;padding:6px 11px;border:1px solid transparent;font-size:13px}
 #choices [aria-pressed=true]{border-color:var(--ink);background:var(--pine);color:var(--moon)}
 #choices button:hover,.secondary:hover{background:var(--surface)}
-#custom,.primary,.secondary,.textbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
-#custom i{width:14px;height:14px}
+.primary,.secondary,.textbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .primary,.secondary{min-height:44px;padding:10px 20px;border:1px solid var(--ink);font-size:14px;font-weight:600;text-decoration:none}
 .primary{background:var(--ink);color:var(--paper)}
 .primary:hover{background:var(--moon);border-color:var(--moon)}
 .timerpanel .primary{min-width:190px;min-height:49px}
 .primary i{width:13px;height:13px}
-.sound{display:flex;align-items:center;gap:7px;min-height:44px;font-size:13px;color:var(--muted);cursor:pointer;margin-top:5px}
-.sound i{width:14px}.sound input{position:absolute;opacity:0;width:1px}
-.switch{width:26px;height:15px;border-radius:8px;background:#40534b;position:relative;margin-left:4px}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:9px;height:9px;border-radius:50%;background:#15271f}
-.sound input:not(:checked)+.switch::after{background:#bdc8be}.sound input:checked+.switch{background:var(--moon)}.sound input:checked+.switch::after{left:14px}
-.sound input:focus-visible+.switch{outline:2px solid var(--moon);outline-offset:3px}
 #firstSitNote{font-size:14px;color:var(--muted);margin-top:8px}
 .sitting #firstSitNote{display:none}
 .dailycard{min-width:0}
@@ -75,7 +66,7 @@ figcaption h2{font-size:30px;margin-top:2px}figcaption p,.textbtn{font-size:13px
 footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:25px 0;color:var(--muted);font-size:12px}
 footer span{display:flex;align-items:center;gap:8px}footer img{width:19px;height:19px}
 .sitting #practice .board{display:flex;justify-content:center;min-height:min(650px,75dvh)}
-.sitting .timerpanel{align-items:center;padding:0}.sitting .timerpanel h1,.sitting #today,.sitting .dailycard,.sitting .weekpanel{display:none}
+.sitting .timerpanel{align-items:center;padding:0}.sitting .timerpanel h1,.sitting .dailycard,.sitting .weekpanel{display:none}
 #settlingGuide{max-width:32em;margin:0 0 20px;text-align:center}
 #settlingCues{display:grid;gap:4px;font:normal 1rem/1.5 var(--serif);color:var(--ink)}
 #settlingCues p{margin:0;font:inherit;color:inherit}
@@ -122,7 +113,6 @@ dialog p{color:var(--muted)}
 #result::backdrop{background:#18171540}
 #quote{font-size:clamp(24px,4dvh,34px);line-height:1.14;letter-spacing:-.035em;margin:8px 0}
 .credit{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
-.credit canvas{display:block;width:60px;height:60px}
 #reflection{margin:15px 0 8px;color:var(--ink)}#source{font-size:13px;text-underline-offset:3px}
 @keyframes appear{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{transform:translateY(100%)}to{transform:translateY(0)}}
@@ -153,7 +143,7 @@ dialog p{color:var(--muted)}
  #settlingCues{font-size:.875rem}
  .timerpanel{padding:22px 0 12px}.timerpanel h1{font-size:46px;margin:8px 0}
  body:not(.sitting) #digits{font-size:64px}
- #choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.2fr;width:100%;gap:0;margin-bottom:12px}#choices button{padding:5px 2px;white-space:nowrap}#custom i{display:none}
+ #choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:0;margin-bottom:12px}#choices button{padding:5px 2px;white-space:nowrap}
  figcaption .label{display:block}figcaption h2{font-size:25px}.textbtn{flex:none}figcaption{padding:10px 0 6px}.mount{padding:12px}
 }
 @media(max-width:760px) and (orientation:portrait){#reveal{width:100vw}}
@@ -165,12 +155,6 @@ dialog p{color:var(--muted)}
 .practice-spread{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(320px,1fr);gap:clamp(25px,4vw,62px);align-items:center;margin:28px 0 32px}
 .water-scene{position:relative;isolation:isolate;overflow:hidden;background:#203f48;color:#fff2d3}
 .water-scene #water{display:block}
-.scene-heading,.water-scene figcaption{position:absolute;left:0;right:0;padding:clamp(18px,3vw,36px);pointer-events:none}
-.scene-heading{top:0;background:linear-gradient(#132c3c80,transparent)}
-.scene-heading h1{font:400 clamp(45px,5.4vw,86px)/1 var(--serif);letter-spacing:-.06em;margin:5px 0 0}
-.scene-heading h1 em{color:inherit;font-weight:400}
-.scene-heading .label,.water-scene figcaption .label{color:#f9edce}
-.water-scene figcaption{bottom:0;display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;font:italic 21px/1.2 var(--serif);background:linear-gradient(transparent,#0c26398c)}
 .practice-rail{min-width:0}
 .practice-rail .timerpanel{display:block;padding:0;width:100%}
 .moon-controls .readout{align-items:baseline}
@@ -179,21 +163,20 @@ dialog p{color:var(--muted)}
 #choices button{flex:1;padding-inline:5px}
 .moon-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}
 .moon-controls>*{grid-column:1/-1}
-.moon-controls .actions{grid-column:1;flex-wrap:nowrap}
+.moon-controls .actions{grid-column:1/-1;flex-wrap:nowrap}
 .moon-controls .primary{min-width:0;flex:1;min-height:44px;background:var(--pine);border-color:#637e6f;color:var(--ink)}
-.moon-controls .sound{grid-column:2;grid-row:auto;align-self:center;margin:0}
 .practice-rail .dailycard{display:grid;grid-template-columns:minmax(85px,36%) minmax(0,1fr);align-items:center;gap:16px;position:relative;margin:22px 0 0;padding:15px 0;border-top:1px solid var(--line)}
 .dailycard .mount,.dailycard .artbox{width:100%;height:100%;aspect-ratio:2.05;display:block;padding:0;box-shadow:none}
-.dailycard figcaption{display:block;padding:0;order:0}
-.dailycard #openToday{min-height:28px}
-#openToday::after{content:"";position:absolute;inset:0}
+.dailycard .cardCaption{display:grid;gap:3px;text-align:left}
+button.dailycard{width:100%;color:inherit}
+button.dailycard:hover #latestTitle,button.dailycard:focus-visible #latestTitle{text-decoration:underline;text-underline-offset:3px}
 .weekpanel{display:block;padding:14px 0 2px;border-bottom:none}
 .weekheading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
 #week{width:100%;gap:2px}
 .day{gap:4px}
-.sitting .practice-rail .dailycard,.sitting .practice-rail .weekpanel,.sitting .scene-heading{display:none}
+.sitting .practice-rail .dailycard,.sitting .practice-rail .weekpanel{display:none}
 .sitting .practice-rail #digits{font-size:clamp(46px,6vw,76px)}
-.sitting .moon-controls .actions,.sitting .moon-controls .sound{grid-column:1/-1}
+
 .sitting #settlingGuide{margin:4px 0 14px}
 .sitting:has(#practice:not([hidden])) header nav,.sitting:has(#practice:not([hidden])) footer{visibility:hidden}
 @media(max-width:760px){
@@ -201,14 +184,9 @@ dialog p{color:var(--muted)}
  .practice-spread{display:block;margin:0 0 12px}
  .water-scene{margin-inline:calc((100% - 100vw)/2)}
  .practice-rail{padding:12px 0 0}
- .scene-heading,.water-scene figcaption{padding:14px 20px}
- .scene-heading h1{font-size:clamp(37px,9vw,60px)}
- .water-scene figcaption{font-size:var(--home-subtitle)}
  .moon-controls #digits{font-size:45px}
  #choices{margin-bottom:8px}
  .practice-rail .dailycard{padding:10px 0;margin-top:12px;grid-template-columns:95px 1fr;gap:12px}
- .dailycard figcaption{display:flex;align-items:center;justify-content:space-between;gap:5px}
- .dailycard #openToday{white-space:nowrap}
  .weekpanel{padding-top:8px}.weekheading{margin-bottom:7px}
 }
 @media(min-width:550px) and (max-width:760px){.water-scene{max-width:540px;margin:auto}}
@@ -219,8 +197,6 @@ dialog p{color:var(--muted)}
 @media(max-width:540px) and (max-height:710px){
  .water-scene{height:clamp(170px,30svh,214px)}
  .water-scene #water{position:absolute;left:0;top:50%;transform:translateY(-50%)}
- .scene-heading h1{font-size:31px}
- .scene-heading,.water-scene figcaption{padding:8px 16px}
  .practice-rail{padding-top:7px}
  .moon-controls #digits{font-size:39px}
  .practice-rail .dailycard{margin-top:8px;padding-block:7px}
@@ -228,9 +204,9 @@ dialog p{color:var(--muted)}
 
 /* Title and live time are primary. Journal titles, actions, and metadata each share a scale. */
 #practice{--home-title:clamp(39px,5.2vw,72px);--home-subtitle:clamp(21px,2vw,26px);--home-action:14px;--home-meta:11px}
-#practice .scene-heading h1,.sitting #practice #digits{font:400 var(--home-title)/1.05 var(--serif);letter-spacing:-.05em}
-#practice .dailycard h2,#practice .weekheading h2,#practice .water-scene figcaption>span:first-child{font:400 var(--home-subtitle)/1.2 var(--serif)}
-#practice #choices button,#practice .actions button,#practice .textbtn,#practice .sound,#firstSitNote{font-size:var(--home-action);line-height:1.4}
+.sitting #practice #digits{font:400 var(--home-title)/1.05 var(--serif);letter-spacing:-.05em}
+#practice #latestTitle,#practice .weekheading h2{font:400 var(--home-subtitle)/1.2 var(--serif)}
+#practice #choices button,#practice .actions button,#practice .textbtn,#firstSitNote{font-size:var(--home-action);line-height:1.4}
 #practice .label,#practice .day span,#practice #phase{font:600 var(--home-meta)/1.4 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase}
 #practice #weekcount{font-size:var(--home-action);line-height:1.4;color:var(--muted)}
 #practice #choices [aria-pressed=true]{border-color:var(--moon);background:var(--pine);color:var(--moon)}

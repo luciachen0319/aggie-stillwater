@@ -127,6 +127,12 @@ for(const [count,far] of [[13,true],[19,false]])for(let i=0;i<count;i++){
  reed(x,H+8+rand()*38,h,(x-110)*.6-12+rand()*68,far?'#285057':(rand()>.58?'#1b3740':'#172e38'),2.4+rand()*3,rand()>.62 && (far || (i!==2 && i!==15)));
 }
 for(let i=0;i<8;i++)reed(736+rand()*108,H+30,85+rand()*150,-15-rand()*86,'#203f48',2+2*rand(),rand()>.7);
+// A narrow blue-grey edge separates the foreground ink from the dark sitting view.
+const sittingReeds=layer(),edgeInk=sittingReeds.getContext('2d');
+edgeInk.drawImage(reeds,1.25,-.65);
+edgeInk.globalCompositeOperation='source-in';
+edgeInk.fillStyle='#507478';edgeInk.fillRect(0,0,W,H);
+edgeInk.globalCompositeOperation='source-over';edgeInk.drawImage(reeds,0,0);
 // A fixed print impression sits above the water, so its fibres never swim with the waves.
 const gg=grain.getContext('2d'),noise=gg.createImageData(W,H);
 for(let i=0;i<noise.data.length;i+=4){const v=rand(),c=v>.49?235:22;noise.data[i]=c;noise.data[i+1]=c;noise.data[i+2]=c-5;noise.data[i+3]=Math.floor(3+rand()*16)}
@@ -140,6 +146,63 @@ const mg2=moon.getContext('2d'),ag=aura.getContext('2d');
 const starCuts=Array.from({length:67},()=>({x:31+rand()*220,y:33+rand()*251,w:7+rand()**2*55}));
 const phaseLight=layer(320,320), phaseCtx=phaseLight.getContext('2d');
 const inkPixels=mg.getImageData(0,0,320,320);
+// Print the pigment into the moving water and moon, and the fibres into the fixed paper.
+function inkWoodblock() {
+ let state=21763;
+ const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+ const lattice=Float32Array.from({length:128*128},random);
+ function field(x,y) {
+  let ix=Math.floor(x),iy=Math.floor(y),u=x-ix,v=y-iy;
+  u=u*u*(3-2*u);v=v*v*(3-2*v);
+  const at=(a,b)=>lattice[((b&127)<<7)+(a&127)];
+  const top=at(ix,iy)*(1-u)+at(ix+1,iy)*u,lower=at(ix,iy+1)*(1-u)+at(ix+1,iy+1)*u;
+  return top+(lower-top)*v;
+ }
+ const waterInk=g.getImageData(0,0,W,H);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const i=(y*W+x)*4;
+  const wash=field(x/170,y/85);
+  const tide=y*.15+5*field(x/142,y/97)+2*field(x/59,y/47);
+  const bands=Math.sin(tide);
+  const slip=Math.max(0,1-Math.abs(bands)*3.4)*Math.max(0,field(x/88+24,y/25)-.29);
+  const pool=field(x/91+15,y/36);
+  const pressure=(wash-.5)*28+(pool-.5)*15+(field(x/19,y/4)-.5)*8;
+  const blue=.50*(1-wash);
+  waterInk.data[i]+=pressure-9+slip*38-blue*24;
+  waterInk.data[i+1]+=pressure-3+slip*43;
+  waterInk.data[i+2]+=pressure+5+slip*40+blue*32;
+ }
+ g.putImageData(waterInk,0,0);
+ // A group of short brush ends follows a single crest, with gaps of bare water.
+ for(let n=0;n<135;n++){
+  const x=random()*(W+70)-55,y=44+random()*(H-42),length=14+random()**2*102,bend=(random()-.4)*5;
+  const alpha=.1+.16*random(),ink=random()<.64?'171,202,181':'15,37,63';
+  for(let j=0,count=2+Math.floor(random()*4);j<count;j++){
+   const offset=random()*.6;
+   curve(g,x+offset*length,y+j*1.55,length*(1-offset)*(.4+random()*.6),bend,.55+random(), 'rgba('+ink+','+alpha+')');
+  }
+ }
+ const paper=layer(),pc=paper.getContext('2d'),p=pc.createImageData(W,H);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const i=(y*W+x)*4;
+  const tooth=(field(x/2.4,y/2.1)-.5)*.64+(field(x/5,y/2)-.5)*.26+(random()-.5)*.5;
+  const light=tooth>0;
+  p.data[i]=light?223:34;p.data[i+1]=light?210:44;p.data[i+2]=light?173:64;
+  p.data[i+3]=Math.min(80,Math.abs(tooth)*111);
+ }
+ pc.putImageData(p,0,0);
+ for(let j=0;j<2350;j++){
+  const x=random()*W,y=random()*H,l=1.4+random()**2*6,angle=random()*Math.PI;
+  pc.save();pc.translate(x,y);pc.rotate(angle);curve(pc,0,0,l,.45,.5+random()*.5,'rgba(221,208,175,.21)');pc.restore();
+ }
+ gg.drawImage(paper,0,0);
+ for(let y=0;y<320;y++)for(let x=0;x<320;x++){
+  const i=(y*320+x)*4;
+  const density=(field(x/19,y/12)-.5)*11+(field(x/3,y/1.8)-.5)*17;
+  inkPixels.data[i]+=density;inkPixels.data[i+1]+=density;inkPixels.data[i+2]+=density*.6;
+ }
+}
+inkWoodblock();
 function easeEdge(distance,width){
  const u=Math.min(1,Math.max(0,.5+distance/width));
  return u*u*(3-2*u);
@@ -255,6 +318,20 @@ function drawCrestReflections(ctx,age,strength){
   ctx.closePath();ctx.clip();ctx.drawImage(moon,mx-160+dx,my-160+dy);ctx.restore();
  }
 }
+// Place the foreground against the visible shore when the full artwork is cropped.
+const stage=surface.parentElement;
+let shore=null;
+function frameShore(){
+ shore=null;
+ if(!session())return;
+ const view=stage.getBoundingClientRect(),art=surface.getBoundingClientRect();
+ if(!art.width || !view.width)return;
+ const unit=W/art.width,visibleW=view.width*unit,visibleH=view.height*unit;
+ const scale=Math.min(1.12,visibleH/H*1.16,visibleW/345);
+ shore={scale,bottom:(view.bottom-art.top)*unit,
+  left:(view.left-art.left)*unit-Math.max(0,170*scale-visibleW*.36),
+  right:(view.right-art.left)*unit+Math.max(0,115*scale-visibleW*.22)};
+}
 function draw(f,energy,now,prepAge=0,hint=null){
  const ctx=canvas.getContext('2d');ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
  const sec=reduced.matches?0:now*.001;
@@ -326,10 +403,19 @@ function draw(f,energy,now,prepAge=0,hint=null){
    curve(ctx,x,y,line.w*(.7+gust),-3.5-gust*4,1.3+gust*1.9,'rgba(210,216,185,'+gust*.48+')');
   }
  }
+ const t=reduced.matches?1:Math.min(1,prepAge/1.05);
+ const blend=t*t*(3-2*t);
  for(const [x,lag] of [[0,0],[W/2,.83]]){
   const breeze=reduced.matches?0:(.020*Math.sin(sec*.87-lag)+.008*Math.sin(sec*1.38-2.1*lag))+gust*(-.13+.047*Math.sin(prepAge*4.1-lag)+.020*Math.sin(prepAge*7.2-lag));
-  ctx.save();ctx.transform(1,0,breeze,1,-breeze*H,0);
-  ctx.drawImage(reeds,x,0,W/2,H,x,0,W/2,H);ctx.restore();
+  ctx.save();
+  if(shore){
+   const edge=x===0?0:W,target=x===0?shore.left:shore.right;
+   const scale=1+(shore.scale-1)*blend;
+   ctx.translate(edge+(target-edge)*blend,H+(shore.bottom-H)*blend);
+   ctx.scale(scale,scale);ctx.translate(-edge,-H);
+  }
+  ctx.transform(1,0,breeze,1,-breeze*H,0);
+  ctx.drawImage(shore?sittingReeds:reeds,x,0,W/2,H,x,0,W/2,H);ctx.restore();
  }
  if(energy>0 && prepAge<7.5){
   // Integrating the one-second wind rise lets the leaves accelerate in from the bank.
@@ -450,7 +536,7 @@ function paint(now,force=false){
  const minutes=sit?sit.minutes:getMinutes();
  const fraction=Math.min(1,minutes/60)*(editable||guide?1:Math.min(1,left/(sit.minutes*60000)));
  if(force || now-lastPaint>=(guide||ripples.length?32:sit?40:65)){
-  draw(fraction,energy,now,age,firstRipple(now));lastPaint=now;
+  draw(fraction,energy,now,guide?age:10,firstRipple(now));lastPaint=now;
  }
 }
 function animate(now){
@@ -463,6 +549,7 @@ function refresh(){
  if(!document.hidden && inView && !$('practice').hidden && !reduced.matches)frame=requestAnimationFrame(animate);
 }
 function sync(){
+ frameShore();
  const editable=!session();
  surface.setAttribute('role',editable?'slider':'img');
  surface.tabIndex=editable?0:-1;
@@ -495,12 +582,15 @@ surface.onpointermove=e=>{
  setMinutes(drag.start+(pos.x-drag.x)*60/(W*.4));
 };
 surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null};
-new ResizeObserver(()=>{
+const sizeObserver=new ResizeObserver(()=>{
+ frameShore();
  const b=surface.getBoundingClientRect();if(!b.width||!b.height)return;
  const d=Math.min(2,window.devicePixelRatio||1,1600/b.width);
  canvas.width=Math.round(b.width*d);canvas.height=Math.round(b.height*d);refresh();
-}).observe(surface);
-new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;refresh()}).observe(surface);
+});
+sizeObserver.observe(surface);sizeObserver.observe(stage);
+new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;refresh()});
+sizeObserver.observe(surface);sizeObserver.observe(stage);
 document.addEventListener('visibilitychange',refresh);
 reduced.addEventListener('change',refresh);
 return {sync,refreshIfReduced(){if(reduced.matches)paint(performance.now(),true)}};

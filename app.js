@@ -114,7 +114,7 @@ function timerDisplay(){
  $('settlingGuide').hidden=!guideMs;
  $('skipGuide').hidden=!guideMs;
  $('begin').hidden=!!guideMs;
- $('begin').innerHTML=active?(active.deadline?icon('pause')+'Pause':icon('play')+'Resume'):icon('play')+'Begin sitting';
+ if(active)$('begin').innerHTML=active.deadline?icon('pause')+'Pause':icon('play')+'Resume';
  if(!guideMs&&moveFocus)$('begin').focus({preventScroll:true});
 }
 function renderTimer(){
@@ -125,11 +125,7 @@ function renderTimer(){
  timerDisplay();$('choices').hidden=!!active;$('end').hidden=!active;
  const choices=document.querySelectorAll('[data-min]');
  for(const button of choices)button.setAttribute('aria-pressed',Number(button.dataset.min)===duration);
- if(!active && duration && !Array.from(choices).some(b=>Number(b.dataset.min)===duration)){
-  $('begin').innerHTML=icon('play')+'Begin sitting · '+duration+' min';
- }else if(!active){
-  $('begin').innerHTML=icon('play')+'Begin sitting';
- }
+ if(!active)$('begin').innerHTML=icon('play')+'Begin sitting · '+duration+' min';
 }
 function setDuration(n){
  const minutes=Math.min(60,Math.max(0,Math.round(n)));

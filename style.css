@@ -287,3 +287,40 @@ button.dailycard:hover #latestTitle,button.dailycard:focus-visible #latestTitle{
 .liquidStage[data-hover="open"]{cursor:zoom-in}
 .liquidStage[data-dragging]{cursor:grabbing}
 @media(max-width:670px){.liquidStage{height:clamp(310px,56svh,480px)}}
+
+/* The wash reaches the colour of the surrounding page on the control side. */
+.water-scene::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(var(--shore-direction,to right),
+ rgba(41,37,34,0) var(--shore-start,68%),rgba(41,37,34,.065) 73%,
+ rgba(41,37,34,.26) 80%,rgba(41,37,34,.60) 87%,rgba(41,37,34,.90) 94%,var(--paper) 100%);
+}
+body:not(.sitting) #practice #begin{
+ background:var(--paper);color:var(--moon);border:1px solid #9c8c66;
+}
+body:not(.sitting) #practice #begin:hover:enabled{background:#38322a;border-color:var(--moon)}
+body:not(.sitting) #practice #begin:active:enabled{background:#42392c}
+@media(min-width:761px){.practice-spread{column-gap:clamp(14px,1.9vw,28px)}}
+@media(max-width:760px){
+ .water-scene{--shore-direction:to bottom;--shore-start:69%;max-width:none;width:100vw;margin-inline:calc((100% - 100vw)/2)}
+ .practice-rail{padding-top:0}
+}
+
+body:not(.sitting) #practice #begin{
+ font:400 18px/1.2 var(--serif);
+}
+/* Size the stage to the available room, then fit the original print without stretching it. */
+.water-scene{container-type:size}
+.water-scene #water{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:max(100cqw,calc(100cqh * 800 / 660));height:auto;aspect-ratio:800/660
+}
+.water-scene:focus-within{outline:2px solid var(--moon);outline-offset:-2px}
+@media(min-width:761px){
+ main:has(#practice:not([hidden])),body:has(#practice:not([hidden])) .bar{width:min(1420px,calc(100% - clamp(48px,7.8vw,100px)))}
+ .practice-spread{grid-template-columns:minmax(0,2.55fr) minmax(280px,1fr)}
+ .water-scene{height:clamp(320px,min(76svh,59vw),800px)}
+}
+@media(max-width:760px){
+ .water-scene{height:clamp(190px,calc(100svh - 395px),min(122vw,610px))}
+}

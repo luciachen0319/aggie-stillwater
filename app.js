@@ -280,7 +280,139 @@ function printName(art){
  if(art===aggiePark)return 'Across the water';
  return artwork[art][0];
 }
+function cardDate(card) {
+  return dateLabel(card.date, {month:'short', day:'numeric', year:'numeric'});
+}
+
+function sharePrint(card, src) {
+  const verse = VERSES.find(entry => entry.verse === card.verse);
+  return window.prepareShareCard({
+    quote:verse.quote, citation:verse.citation, dateLabel:cardDate(card),
+    minutes:card.minutes, artUrl:src || picture(card, wallpaperWidth), url:hostedURL
+  });
+}
+
+const galleryImageURLs = new Set();
+
+function collectionPrint(record) {
+  const article = document.createElement('article');
+  article.className = 'collectionPrint';
+  article.innerHTML = `
+    <button type="button" class="flipCard" aria-pressed="false">
+      <span class="rotor"><span class="face"><img alt="" draggable="false"></span>
+      <span class="face reverse"><img alt="" draggable="false"><span class="backStatus" role="status"></span></span></span>
+    </button>
+    <div class="caption"><div><h3></h3><p class="duration"></p></div><button class="flip"></button></div>
+    <div class="printLinks"><button class="viewPrint">View wallpaper</button><a class="savePrint" hidden>Save share image ↓</a></div>`;
+  const card = article.querySelector('.flipCard');
+  const front = card.querySelector('img');
+  const back = card.querySelector('.reverse img');
+  const status = card.querySelector('.backStatus');
+  const flip = article.querySelector('.flip');
+  const save = article.querySelector('.savePrint');
+  const name = printName(record.art);
+  const verse = VERSES.find(entry => entry.verse === record.verse);
+  const duration = record.minutes > 0 ? record.minutes + '-minute meditation' : 'Daily meditation';
+  const meta = [cardDate(record), duration, edition(record.art, record.coastPalette)].filter(Boolean).join(' · ');
+  article.querySelector('h3').textContent = name;
+  article.querySelector('.duration').textContent = meta;
+  article.querySelector('.viewPrint').onclick = () => showCard(record);
+  save.download = 'Stillwater-' + (record.finished || record.date) + '.png';
+  galleryCards.set(front, record);
+  galleryVisibility.observe(front);
+
+  let rendering = false;
+  async function loadBack() {
+    if (rendering || save.hasAttribute('href')) return;
+    rendering = true;
+    status.textContent = 'Preparing print…';
+    try {
+      const png = await sharePrint(record);
+      if (!article.isConnected) return;
+      const url = URL.createObjectURL(png);
+      galleryImageURLs.add(url);
+      back.src = save.href = url;
+      save.hidden = card.getAttribute('aria-pressed') !== 'true';
+      status.textContent = '';
+    } catch {
+      status.textContent = 'Could not load this print. Flip again to retry.';
+    } finally {
+      rendering = false;
+    }
+  }
+
+  wirePrintFlip(card, flip, shown => {
+    card.setAttribute('aria-label', shown ? [name, verse?.quote, verse?.citation, 'Show wallpaper'].filter(Boolean).join('. ') : 'Show verse for ' + name);
+    save.hidden = !shown || !save.hasAttribute('href');
+    if (shown) loadBack();
+  });
+  return article;
+}
+
+function wirePrintFlip(card, flip, onChange) {
+  let angle = 0, grip = null, suppressClick = false;
+  const setAngle = value => card.style.setProperty('--turn', value + 'deg');
+  function rest() {
+    for (const key of ['--pitch','--tilt','--sheen']) card.style.removeProperty(key);
+  }
+  function settle(to) {
+    angle = to;
+    setAngle(angle);
+    const shown = Math.abs(angle / 180) % 2 === 1;
+    card.setAttribute('aria-pressed', shown);
+    flip.textContent = shown ? 'Flip back ↻' : 'Flip ↻';
+    onChange(shown);
+  }
+  settle(0);
+  flip.onclick = () => settle(angle + (Math.abs(angle / 180) % 2 ? -180 : 180));
+  card.onclick = event => {
+    if (!suppressClick || event.detail === 0) flip.click();
+    suppressClick = false;
+  };
+  card.onpointerdown = event => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    suppressClick = false;
+    grip = {id:event.pointerId, x:event.clientX, y:event.clientY, delta:0, drag:false};
+    card.setPointerCapture(event.pointerId);
+  };
+  card.onpointermove = event => {
+    if (grip && grip.id === event.pointerId) {
+      const dx = event.clientX - grip.x, dy = event.clientY - grip.y;
+      if (!grip.drag && (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy))) return;
+      grip.drag = true;
+      grip.delta = dx;
+      card.classList.add('held');
+      rest();
+      if (!reducedMotion.matches) setAngle(angle + Math.max(-1, Math.min(1, dx/card.clientWidth)) * 180);
+      return;
+    }
+    if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
+    const r = card.getBoundingClientRect();
+    const x = (event.clientX-r.left)/r.width, y = (event.clientY-r.top)/r.height;
+    card.style.setProperty('--tilt', (x-.5)*7+'deg');
+    card.style.setProperty('--pitch', (.5-y)*6+'deg');
+    card.style.setProperty('--gx', x*100+'%');
+    card.style.setProperty('--gy', y*100+'%');
+    card.style.setProperty('--sheen', 1);
+  };
+  function release(event, cancelled) {
+    if (!grip || grip.id !== event.pointerId) return;
+    const {drag, delta} = grip;
+    grip = null;
+    card.classList.remove('held');
+    rest();
+    suppressClick = cancelled || drag;
+    if (drag || cancelled) settle(!cancelled && Math.abs(delta)>card.clientWidth*.23 ? angle+180*Math.sign(delta) : angle);
+  }
+  card.onpointerup = event => release(event, false);
+  card.onpointercancel = card.onlostpointercapture = event => release(event, true);
+  card.onpointerleave = () => { if (!grip) rest(); };
+}
+
 function renderGallery(cards){
+ for(const url of galleryImageURLs) URL.revokeObjectURL(url);
+ galleryImageURLs.clear();
+ $('galleryHint').hidden=!cards.length;
  const gallery=$('gallery');
  galleryVisibility.disconnect();gallerySizes.disconnect();pendingPrints.clear();gallery.replaceChildren();
  if(!cards.length){
@@ -296,14 +428,7 @@ function renderGallery(cards){
    grid=document.createElement('div');grid.className='printGrid';
    section.className='galleryDay';section.append(heading,grid);gallery.append(section);
   }
-  const button=document.createElement('button');
-  button.className='galleryitem';
-  const img=document.createElement('img');img.alt='';img.decoding='async';
-  const title=document.createElement('strong');title.textContent=printName(card.art);
-  const meta=document.createElement('span');meta.className='printMeta';
-  meta.textContent=[card.minutes+' min',edition(card.art,card.coastPalette)].filter(Boolean).join(' · ');
-  button.append(img,title,meta);button.onclick=()=>showCard(card);grid.append(button);
-  galleryCards.set(img,card);galleryVisibility.observe(img);
+  grid.append(collectionPrint(card));
  }
 }
 const pages=['practice','collection','about'];
@@ -365,7 +490,7 @@ $('wallSave').onclick=async()=>{
  }catch{if(card===revealCard)$('wallStatus').textContent='Could not save. Try again.'}
  finally{if(card===revealCard)$('wallSave').disabled=false}
 };
-async function openVerse(card,src){view=card;const v=VERSES.find(v=>v.verse===card.verse),a=artwork[card.art],key=card.date;
+async function openVerse(card,src){view=card;const v=VERSES.find(v=>v.verse===card.verse),key=card.date;
  const url=hostedURL;
  $('resultDate').textContent=dateLabel(key,{month:'long',day:'numeric',year:'numeric'});$('resultDate').dateTime=key;
  $('quote').textContent='“'+v.quote+'”';$('cite').textContent=v.citation;
@@ -373,7 +498,7 @@ async function openVerse(card,src){view=card;const v=VERSES.find(v=>v.verse===ca
  $('source').textContent=v.credit+' · Read source ↗';
  $('shareStatus').textContent='';blob=null;$('save').disabled=true;$('share').disabled=true;
  if(!$('result').open)$('result').showModal();$('result').scrollTop=0;
- try{$('qr').replaceChildren(window.cardQR(url));const png=await window.prepareShareCard({quote:v.quote,citation:v.citation,dateLabel:$('resultDate').textContent,artUrl:src,url,palette:{paper:a[2],ink:a[3],accent:a[4]},minutes:card.minutes});if(view===card){blob=png;$('save').disabled=false;$('share').disabled=false}}catch{$('shareStatus').textContent='The share image could not be prepared. Close and reopen the card to retry.'}}
+ try{$('qr').replaceChildren(window.cardQR(url));const png=await sharePrint(card,src);if(view===card){blob=png;$('save').disabled=false;$('share').disabled=false}}catch{$('shareStatus').textContent='The share image could not be prepared. Close and reopen the card to retry.'}}
 function filename(){return 'Stillwater-'+(view.finished||view.date)+'.png'}
 $('save').onclick=()=>{if(blob){window.downloadShareCard(blob,filename());$('shareStatus').textContent='Your card is ready to save.'}};
 $('share').onclick=async()=>{if(!blob)return;try{const file=new File([blob],filename(),{type:'image/png'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Stillwater · Daily reflection'});$('shareStatus').textContent='Card shared.'}else{window.downloadShareCard(blob,filename());$('shareStatus').textContent='Your PNG is ready to post on your favorite platform.'}}catch(e){if(e.name!=='AbortError')$('shareStatus').textContent='Use Save PNG to share the image.'}};

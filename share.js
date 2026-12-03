@@ -4,8 +4,8 @@
   const WIDTH = 1080;
   const HEIGHT = 2160;
   const MARGIN = 84;
-  const SERIF = 'Georgia, "Times New Roman", serif';
-  const SANS = 'system-ui, -apple-system, Arial, sans-serif';
+  const SERIF = 'Baskerville, "Iowan Old Style", Georgia, serif';
+  const SANS = 'Arial, sans-serif';
 
   function cardQR(url) {
     // UTF-8 / URL encoding keeps international domains and paths scannable.
@@ -99,66 +99,65 @@
   }
 
   function renderCard({quote, verse, citation, dateLabel, url, palette, minutes}, image) {
-    const canvas = document.createElement("canvas");
+    const canvas = document.createElement('canvas');
     canvas.width = WIDTH;
-    const ctx = canvas.getContext("2d");
-    const bodyWidth = WIDTH - MARGIN * 2;
-    const text = "“" + String(quote).trim() + "”";
-    let quoteSize = 63;
-    let lines;
-    do {
-      ctx.font = quoteSize + "px " + SERIF;
-      lines = wrap(ctx, text, bodyWidth);
-      if (lines.length <= 4 || quoteSize <= 41) break;
-      quoteSize -= 2;
-    } while (true);
-    const lineHeight = Math.ceil(quoteSize * 1.13);
-    const bodyHeight = Math.max(350, lines.length * lineHeight + 132);
-    const footerHeight = 312;
-    const mastHeight = 184;
-    const artHeight = Math.max(455, HEIGHT - bodyHeight - mastHeight - footerHeight);
-    canvas.height = mastHeight + artHeight + bodyHeight + footerHeight;
+    canvas.height = HEIGHT;
+    const ctx = canvas.getContext('2d');
+    const textWidth = WIDTH - MARGIN * 2;
+    ctx.font = '66px ' + SERIF;
+    const lines = wrap(ctx, '“' + quote.trim() + '”', textWidth);
+    ctx.font = '42px ' + SANS;
+    const source = wrap(ctx, citation || ('Dhammapada ' + verse), textWidth);
+    const citationY = 168 + lines.length * 84 + 28;
+    const clearTextEnd = Math.max(.25, (citationY + source.length * 60) / HEIGHT);
 
-    ctx.fillStyle = palette.paper;
-    ctx.fillRect(0, 0, WIDTH, canvas.height);
-    ctx.fillStyle = palette.ink;
-    ctx.textBaseline = "middle";
-    ctx.font = "italic 62px " + SERIF;
-    ctx.fillText("Stillwater", MARGIN, mastHeight / 2);
-    ctx.textAlign = "right";
-    ctx.font = "500 25px " + SANS;
-    ctx.fillText(String(dateLabel || ""), WIDTH - MARGIN, mastHeight / 2);
-    ctx.textAlign = "left";
+    drawLandscape(ctx, image, 0, HEIGHT, palette);
+    // Resampling a small copy softens the ink even on mobile browsers without canvas filters.
+    const soft = document.createElement('canvas');
+    soft.width = 24;
+    soft.height = 48;
+    soft.getContext('2d').drawImage(canvas, 0, 0, soft.width, soft.height);
+    const haze = document.createElement('canvas');
+    haze.width = WIDTH;
+    haze.height = Math.ceil(HEIGHT * Math.min(.79, clearTextEnd + .24));
+    const h = haze.getContext('2d');
+    h.imageSmoothingQuality = 'high';
+    h.drawImage(soft, 0, 0, WIDTH, HEIGHT);
+    h.globalCompositeOperation = 'destination-in';
+    const mask = h.createLinearGradient(0, HEIGHT * .16, 0, haze.height);
+    mask.addColorStop(0, '#fff');
+    mask.addColorStop(1, 'transparent');
+    h.fillStyle = mask;
+    h.fillRect(0, 0, WIDTH, haze.height);
+    ctx.drawImage(haze, 0, 0);
 
-    drawLandscape(ctx, image, mastHeight, artHeight, palette);
-    const bodyTop = mastHeight + artHeight;
-    ctx.fillStyle = palette.ink;
-    ctx.textBaseline = "top";
-    ctx.font = quoteSize + "px " + SERIF;
-    const blockTop = bodyTop + (bodyHeight - lines.length * lineHeight - 49) / 2;
-    lines.forEach((line, i) => ctx.fillText(line, MARGIN, blockTop + i * lineHeight));
-    ctx.fillStyle = palette.accent;
-    ctx.font = "600 22px " + SANS;
-    const source = citation ?? (/^Dhammapada/i.test(String(verse)) ? String(verse) : "Dhammapada " + verse);
-    ctx.fillText(source.toUpperCase(), MARGIN + 2, blockTop + lines.length * lineHeight + 22);
-
-    const footerTop = bodyTop + bodyHeight;
-    ctx.fillStyle = palette.ink;
-    ctx.globalAlpha = .32;
-    ctx.fillRect(MARGIN, footerTop, bodyWidth, 2);
-    ctx.globalAlpha = 1;
-    ctx.font = "500 30px " + SANS;
-    ctx.fillText("Texas A&M Zen Buddhist", MARGIN, footerTop + 39);
-    ctx.fillText("Student Association", MARGIN, footerTop + 78);
-    ctx.font = "25px " + SANS;
-    const sitting = Number(minutes);
-    const caption = Number.isFinite(sitting) && sitting > 0 ? sitting + "-minute meditation" : "Daily meditation";
-    ctx.fillText(caption, MARGIN, footerTop + 139);
+    const wash = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+    for (const [offset, opacity] of [[0,.94],[.13,.87],[clearTextEnd,.78],
+          [haze.height / HEIGHT,0],[.79,0],[.92,.87],[1,.98]]) {
+      wash.addColorStop(offset, 'rgba(248,241,226,' + opacity + ')');
+    }
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#4f5356';
+    const duration = minutes > 0 ? minutes + '-minute meditation' : 'Daily meditation';
+    ctx.fillText([dateLabel, duration].filter(Boolean).join(' · '), MARGIN, 67);
+    ctx.fillStyle = '#232527';
+    ctx.font = '66px ' + SERIF;
+    lines.forEach((line, i) => ctx.fillText(line, MARGIN, 168 + i * 84));
+    ctx.font = '42px ' + SANS;
+    ctx.fillStyle = '#45494d';
+    source.forEach((line, i) => ctx.fillText(line, MARGIN, citationY + i * 60));
+    ctx.fillStyle = '#232527';
+    ctx.font = 'italic 66px Georgia, serif';
+    ctx.fillText('Stillwater', MARGIN, HEIGHT - 245);
+    ctx.font = '42px ' + SANS;
+    ctx.fillText('Texas A&M Zen Buddhist', MARGIN, HEIGHT - 142);
+    ctx.fillText('Student Association', MARGIN, HEIGHT - 82);
     const qr = cardQR(url);
-    const tileCount = qr.width / 8;
-    const qrSize = Math.max(1, Math.floor(180 / tileCount)) * tileCount;
+    const size = qr.width / 2;
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(qr, WIDTH - MARGIN - qrSize, Math.round(footerTop + (footerHeight - qrSize) / 2), qrSize, qrSize);
+    ctx.drawImage(qr, WIDTH - MARGIN - size, HEIGHT - 62 - size, size, size);
     return canvas;
   }
 

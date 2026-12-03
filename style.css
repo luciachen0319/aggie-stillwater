@@ -63,7 +63,7 @@ h2{letter-spacing:-.04em;line-height:1.12}
 .dailycard{min-width:0}
 .mount{display:grid;place-items:center;background:#eae6db;padding:24px;box-shadow:inset 0 0 0 1px #44351d0c}
 .artbox{position:relative;width:min(100%,clamp(185px,17vw,260px));aspect-ratio:1/2;background:#e0dccf;box-shadow:0 1px 3px #30271927}
-.artbox img,.galleryitem img{display:block;width:100%;height:100%;object-fit:contain}
+.artbox img{display:block;width:100%;height:100%;object-fit:contain}
 figcaption{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;padding:14px 0 0}
 figcaption h2{font-size:30px;margin-top:2px}figcaption p,.textbtn{font-size:13px;color:var(--muted)}.textbtn{text-decoration:underline;text-underline-offset:4px;min-height:44px}
 .weekpanel{border-block:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:32px;padding:24px 0 26px}
@@ -98,12 +98,7 @@ footer span{display:flex;align-items:center;gap:8px}footer img{width:19px;height
 @media(max-width:380px){
  header .bar{width:calc(100% - 24px)}header .brand{font-size:25px;gap:6px}header nav{gap:12px}
 }
-.galleryDay,.empty{border-top:1px solid var(--line);padding:20px 0 34px}
-.galleryDay h2{font-size:26px;margin:0 0 18px}
-.printGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
-.galleryitem{text-align:left;padding:0;align-self:start}
-.galleryitem img{height:auto;aspect-ratio:1/2;background:#e9e4d9}
-.galleryitem strong{display:block;font:25px var(--serif);margin:8px 0 2px}
+.empty{border-top:1px solid var(--line);padding:20px 0 34px}
 .printMeta{display:block;font-size:10px}
 .empty{padding:60px 0}.empty .primary{margin-top:20px}
 dialog{border:1px solid var(--line);color:var(--ink);background:var(--paper);padding:24px;width:min(420px,calc(100vw - 32px));max-height:92dvh;overflow:auto}
@@ -144,7 +139,7 @@ dialog p{color:var(--muted)}
 @media(max-width:850px){
  .bar,main{width:calc(100% - 48px)}.board{gap:24px}.timerpanel{padding-left:0}
  figcaption{align-items:flex-start;flex-direction:column;gap:3px}
- .printGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
 }
 @media(max-width:650px){
  .bar,main{width:calc(100% - 40px)}.bar{min-height:64px}.brand{font-size:28px}.brand img{width:28px;height:28px}nav{gap:17px}nav a{font-size:13px}
@@ -153,8 +148,8 @@ dialog p{color:var(--muted)}
  #choices{margin-bottom:16px}.mount{padding:20px}.artbox{width:min(72%,242px)}
  .dailycard{display:flex;flex-direction:column;border-top:1px solid var(--line)}
  figcaption{order:-1;flex-direction:row;align-items:flex-end;padding:14px 0 10px;gap:8px}.weekpanel{display:block;padding:20px 0}.weekheading{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px}
- #week{width:100%;gap:2px}.printGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
- .galleryitem strong{font-size:21px}.intro{padding:32px 0 24px}
+ #week{width:100%;gap:2px}
+ .intro{padding:32px 0 24px}
  footer span:last-child{display:none}.sitting #practice .board{min-height:76dvh}
 }
 @media(max-width:360px){
@@ -188,3 +183,39 @@ body:has(#settlingGuide:not([hidden])) #skipGuide {background:var(--ink)}
   .sitting #practice .board:has(#settlingGuide:not([hidden])) {min-height:min(70dvh,550px);margin:18px 0}
 }
 @media(max-height:550px){body:has(#settlingGuide:not([hidden])) .clock {width:120px}}
+
+/* Collection prints follow the same three type sizes as their share images. */
+#collection{max-width:930px;margin:auto;font:400 14px/20px "Avenir Next",Arial,sans-serif}
+#collection .intro{padding:40px 0 24px}
+#collection h1{font:400 48px/56px var(--serif);letter-spacing:-.025em}
+#collection .intro p{margin-top:6px}
+.galleryDay{padding:16px 0 32px;border-top:1px solid var(--line)}
+.galleryDay h2{font:400 14px/20px ui-monospace,monospace;letter-spacing:.085em;text-transform:uppercase;color:var(--muted);margin:0 0 17px}
+#collection .printGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,42px)}
+.collectionPrint{min-width:0}
+.flipCard{display:block;position:relative;padding:0;border:0;width:100%;aspect-ratio:1/2;background:none;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;perspective:1100px;-webkit-tap-highlight-color:transparent}
+.flipCard .rotor,.flipCard .face,.flipCard img,.flipCard .face::after{position:absolute;inset:0;width:100%;height:100%}
+.flipCard .rotor{transform-style:preserve-3d;transform:rotateX(var(--pitch,0deg)) rotateY(calc(var(--turn,0deg) + var(--tilt,0deg)));transition:transform .64s cubic-bezier(.18,.78,.24,1.06)}
+.flipCard.held{cursor:grabbing}.flipCard.held .rotor{transition:none}
+.flipCard .face{border-radius:12px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#f8f1e2;box-shadow:0 4px 11px #372d201b}
+.flipCard img{display:block;object-fit:contain}
+.flipCard img:not([src]){visibility:hidden}
+.flipCard .reverse{transform:rotateY(180deg)}
+.flipCard .face::after{content:"";background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#fff2,transparent 56%);opacity:var(--sheen,0);pointer-events:none}
+.flipCard .backStatus{position:absolute;inset:45% 12px auto;color:var(--muted)}
+.collectionPrint .caption{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.collectionPrint h3{font:400 22px/28px var(--serif);letter-spacing:-.025em;margin:0}
+.collectionPrint .duration{margin:4px 0 0;color:var(--muted)}
+.collectionPrint .printLinks{display:flex;gap:16px;flex-wrap:wrap}
+.collectionPrint .flip,.collectionPrint .viewPrint,.collectionPrint .savePrint{display:inline-flex;align-items:center;min-height:44px;padding:4px 0}
+.collectionPrint .viewPrint,.collectionPrint .savePrint{color:var(--clay);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:670px){
+ #collection .printGrid{grid-template-columns:minmax(0,1fr);max-width:326px;margin:auto;gap:28px}
+ .flipCard{width:min(100%,33vh + 56px);margin:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .flipCard .rotor,.flipCard .reverse{transform:none;transition:none}
+ .flipCard .reverse,.flipCard[aria-pressed=true] .face:first-child{visibility:hidden}
+ .flipCard[aria-pressed=true] .reverse{visibility:visible}
+ .flipCard .face::after{display:none}
+}

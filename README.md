@@ -4,7 +4,7 @@ Stillwater is a meditation timer and illustrated practice journal from the Texas
 
 ## Sit and collect a print
 
-1. Open **Practice** on a phone or computer. The timer starts at 10 minutes. Pick a preset or enter a custom duration.
+1. Open **Practice** on a phone or computer. Drag the moon to set up to 60 minutes, pick a preset, or enter a custom duration. The first visit opens on a new moon. Later visits remember your selection.
 2. Select **Begin sitting**. A ten-second settling guide runs before the full sitting time. Choose **Start now** to skip the guide. The ending bowl is optional.
 3. Complete the timer to draw a portrait print and a Buddhist reading. Swipe up or choose **Read reflection** for a practice prompt and a link to the original text. Each completed sit earns a card, including additional sits on the same day.
 4. Reopen a print from **My cards**. **Save wallpaper** exports the artwork. **Share card** and **Save PNG** include the reading, its source attribution, and a QR code for the public site.

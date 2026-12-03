@@ -90,65 +90,23 @@ function renderHero(){
  renderCardImage(img,heroCard,artbox);
 }
 new ResizeObserver(renderHero).observe(artbox);
-const presets=[5,10,15,20];let duration=read('duration',10),active=read('timer'),interval=null,audioCtx=null,displayedDay='';
-if(!Number.isInteger(duration)||duration<1||duration>180)duration=10;
+const presets=[5,10,15,20];let duration=savedDuration(),active=read('timer'),interval=null,audioCtx=null,displayedDay='';
+function savedDuration(){
+ const minutes=read('duration',0);
+ return Number.isInteger(minutes)?Math.min(60,Math.max(0,minutes)):0;
+}
 const journalDay=()=>dateKey();
 function remaining(){return active?Math.max(0,active.deadline?active.deadline-Date.now():active.left):duration*60000}
 const settlingMs=10000;
-// Warp the two existing ink shapes so that their tapered edges survive the motion.
-const waveGuide = document.getElementById('settlingGuide');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const inkLines = Array.from(waveGuide.querySelectorAll('.watermark path'), path => {
-  return {path, outline: null, restingShape: path.getAttribute('d')};
-});
-let waveFrame = 0;
-
-function animatePreparationWater() {
-  const remainingMs = (active?.startsAt || 0) - Date.now();
-  if (remainingMs <= 0 || waveGuide.hidden || document.hidden ||
-      document.getElementById('practice').hidden || reducedMotion.matches) {
-    inkLines.forEach(({path, restingShape}) => path.setAttribute('d', restingShape));
-    return;
-  }
-  const t = Math.min(1, remainingMs / settlingMs);
-  // The phase advances quickly at first, then slows as the amplitude falls away.
-  const phase = 2 * Math.PI * (4.2 * (1 - t * t) + 0.9 * (1 - t));
-  inkLines.forEach((line, index) => {
-    const {path} = line;
-    if (!line.outline) {
-      const length = path.getTotalLength();
-      line.outline = Array.from({length: 96}, (_, i) => path.getPointAtLength(i * length / 96));
-    }
-    const shape = line.outline.map(({x, y}, i) => {
-      const angle = x * 0.095 - phase + index * 1.4;
-      const wave = Math.sin(angle) + 0.22 * Math.sin(1.65 * angle + 0.7);
-      const offset = (index === 0 ? 4.6 : 2.8) * t ** 1.65 * wave;
-      return (i === 0 ? 'M' : 'L') + x.toFixed(2) + ' ' + (y + offset).toFixed(2);
-    }).join(' ');
-    path.setAttribute('d', shape + 'Z');
-  });
-  waveFrame = requestAnimationFrame(animatePreparationWater);
-}
-
-function syncPreparationWater() {
-  cancelAnimationFrame(waveFrame);
-  animatePreparationWater();
-}
-const waveObserver = new MutationObserver(syncPreparationWater);
-for (const element of [waveGuide, document.getElementById('practice')]) {
-  waveObserver.observe(element, {attributes: true, attributeFilter: ['hidden']});
-}
-document.addEventListener('visibilitychange', syncPreparationWater);
-reducedMotion.addEventListener('change', syncPreparationWater);
-
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const moonTimer=createMoonTimer({session:()=>active,getMinutes:()=>duration,setMinutes:setDuration});
 let displayedPhase='';
 function timerDisplay(){
  const guideMs=Math.max(0,(active?.startsAt||0)-Date.now());
  const phase=guideMs?'Settling in':active?(active.deadline?'Sitting':'Paused'):'min';
  const ms=guideMs||remaining(),sec=Math.ceil(ms/1000);
- const total=guideMs?settlingMs:(active?.minutes??duration)*60000;
  $('digits').textContent=guideMs?sec:active?Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'):duration;
- $('progress').style.strokeDasharray=(100*ms/total)+' 100';
+ moonTimer.refreshIfReduced();
  if(phase===displayedPhase)return;
  const moveFocus=document.activeElement===$('skipGuide')||document.activeElement===$('settlingGuide');
  displayedPhase=phase;
@@ -161,9 +119,19 @@ function timerDisplay(){
 }
 function renderTimer(){
  document.body.classList.toggle('sitting',!!active);
+ moonTimer.sync();
+ $('minuteSteps').hidden=$('moonHint').hidden=!!active;
+ $('less').disabled=duration===0;$('more').disabled=duration===60;
+ $('begin').disabled=!active && duration===0;
  timerDisplay();$('choices').hidden=!!active;$('end').hidden=!active;
- document.querySelectorAll('[data-min]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.min)===duration));$('custom').setAttribute('aria-pressed',!presets.includes(duration));$('custom').querySelector('span').textContent=presets.includes(duration)?'Custom':duration+' min';$('bell').checked=read('bell',true)}
-function setDuration(n){duration=n;write('duration',n);renderTimer()}
+ document.querySelectorAll('[data-min]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.min)===duration));$('custom').setAttribute('aria-pressed',duration>0&&!presets.includes(duration));$('custom').querySelector('span').textContent=duration&&!presets.includes(duration)?duration+' min':'Custom';$('bell').checked=read('bell',true)}
+function setDuration(n){
+ const minutes=Math.min(60,Math.max(0,Math.round(n)));
+ if(active||!Number.isFinite(minutes)||minutes===duration)return;
+ duration=minutes;write('duration',duration);renderTimer();
+}
+$('less').onclick=()=>setDuration(duration-1);
+$('more').onclick=()=>setDuration(duration+1);
 document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>setDuration(Number(b.dataset.min)));
 $('custom').onclick=()=>{$('minutes').value=duration;$('customDialog').showModal();$('minutes').select()};
 $('customForm').onsubmit=e=>{e.preventDefault();if($('minutes').checkValidity()){setDuration(Number($('minutes').value));$('customDialog').close()}};
@@ -198,6 +166,7 @@ $('begin').onclick=()=>{
  primeAudio();active=read('timer');
  if(active?.deadline&&remaining()<=0){tick();return}
  if(!active){
+  if(!duration)return;
   const startsAt=Date.now()+settlingMs;
   active={minutes:duration,startsAt,deadline:startsAt+duration*60000};
  }else if(active.startsAt>Date.now()){
@@ -683,7 +652,7 @@ document.querySelector('.skip').onclick=event=>{
  event.preventDefault();$('main').focus();
 };
 window.addEventListener('hashchange',route);
-window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix)){active=read('timer');duration=read('duration',10);renderTimer();renderJournal();tick()}});
+window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix)){active=read('timer');duration=savedDuration();renderTimer();renderJournal();tick()}});
 let view=null,blob=null;
 const hostedURL='https://luciachen0319.github.io/aggie-stillwater/';
 let revealCard=null, revealImage='', surf=null;

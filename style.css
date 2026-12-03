@@ -324,3 +324,42 @@ body:not(.sitting) #practice #begin{
 @media(max-width:760px){
  .water-scene{height:clamp(190px,calc(100svh - 395px),min(122vw,610px))}
 }
+
+/* Frame the pond as one reading surface once a sit begins. */
+body.sitting:has(#practice:not([hidden])){overflow:hidden}
+body.sitting #practice:not([hidden]){
+ position:fixed;inset:0;z-index:10;isolation:isolate;background:#292522;
+ overflow:auto;overscroll-behavior:contain;
+}
+.sitting #practice .practice-spread{
+ position:relative;min-height:100%;margin:0;display:grid;align-items:end;
+ grid-template-columns:1fr;
+}
+.sitting #practice .water-scene{
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;z-index:-1;
+}
+.sitting #practice .water-scene::after{
+ background:linear-gradient(to bottom,transparent 26%,rgba(21,27,28,.08) 43%,rgba(26,28,28,.58) 64%,rgba(30,29,28,.94) 92%);
+}
+.sitting #practice #water{top:38%;transform:translate(-50%,-42%)}
+.sitting #practice .practice-rail{
+ width:min(36rem,100%);margin-inline:auto;text-align:center;
+ padding:24px 20px max(32px,env(safe-area-inset-bottom));color:#f4ead8;
+}
+.sitting #practice .readout,.sitting #practice .actions{justify-content:center}
+.sitting #practice .readout{margin-bottom:9px}
+.sitting #practice #digits{font-size:clamp(38px,5vw,60px);color:#f4dc9a}
+.sitting #practice #phase{color:#dfd5bc}
+.sitting #practice #settlingGuide{width:auto;max-width:100%;margin:8px 0 16px;text-align:center}
+.sitting #practice #settlingCues{font:400 clamp(16px,2vw,19px)/1.45 var(--serif);gap:4px;color:inherit;text-wrap:pretty}
+.sitting #practice .actions button{
+ flex:0 1 auto;min-width:92px;background:rgba(41,37,34,.65);color:#f4dc9a;border:1px solid #978969;
+}
+@media(min-width:761px){.sitting #practice .practice-rail{padding-bottom:clamp(30px,6vh,75px)}}
+/* The stage clips the growing view while the artwork keeps its proportions. */
+.sitting #practice #water{overflow:visible}
+.sitting #lake{transform-origin:0 0}
+@media(prefers-reduced-motion:no-preference){
+ .sitting #practice .practice-rail{animation:settle-text .65s .42s ease-out backwards}
+ @keyframes settle-text{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}

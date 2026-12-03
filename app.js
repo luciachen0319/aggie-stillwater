@@ -159,6 +159,37 @@ function strikeBowl(context){
 function chime(){
  if(audioCtx?.state==='running')strikeBowl(audioCtx);
 }
+// Measure both compositions around the same live canvas. Its backing store resizes once.
+function enterSitting(render) {
+ const stage = document.querySelector('.water-scene');
+ const canvas = document.getElementById('lake');
+ if (document.body.classList.contains('sitting') || matchMedia('(prefers-reduced-motion: reduce)').matches || !stage.animate) {
+  render();
+  return;
+ }
+ const start = stage.getBoundingClientRect();
+ const art = canvas.getBoundingClientRect();
+ render();
+ const end = stage.getBoundingClientRect();
+ const fullArt = canvas.getBoundingClientRect();
+ if (!art.width || !fullArt.width) return;
+ const options = { duration: 1050, easing: 'cubic-bezier(.35,0,.16,1)' };
+ const inset = [start.top-end.top, end.right-start.right, end.bottom-start.bottom, start.left-end.left];
+ const mask = stage.animate([
+  {clipPath: 'inset('+inset.map(value => value+'px').join(' ')+')'},
+  {clipPath: 'inset(0px 0px 0px 0px)'}
+ ], options);
+ const drift = canvas.animate([
+  {transform:'translate('+(art.left-fullArt.left)+'px,'+(art.top-fullArt.top)+'px) scale('+art.width/fullArt.width+')'},
+  {transform:'none'}
+ ], options);
+ const observer = new MutationObserver(() => {
+  if (!document.body.classList.contains('sitting')) {mask.cancel();drift.cancel();}
+ });
+ observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+ mask.finished.then(() => observer.disconnect(), () => observer.disconnect());
+}
+
 $('begin').onclick=()=>{
  primeAudio();active=read('timer');
  if(active?.deadline&&remaining()<=0){tick();return}
@@ -173,7 +204,7 @@ $('begin').onclick=()=>{
  }else{
   active={minutes:active.minutes,deadline:Date.now()+active.left};
  }
- write('timer',active);renderTimer();
+ write('timer',active);enterSitting(renderTimer);
  if(!$('settlingGuide').hidden)$('settlingGuide').focus({preventScroll:true});
 };
 $('skipGuide').onclick=()=>{

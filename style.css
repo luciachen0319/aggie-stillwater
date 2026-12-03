@@ -189,9 +189,6 @@ body:has(#settlingGuide:not([hidden])) #skipGuide {background:var(--ink)}
 #collection .intro{padding:40px 0 24px}
 #collection h1{font:400 48px/56px var(--serif);letter-spacing:-.025em}
 #collection .intro p{margin-top:6px}
-.galleryDay{padding:16px 0 32px;border-top:1px solid var(--line)}
-.galleryDay h2{font:400 14px/20px ui-monospace,monospace;letter-spacing:.085em;text-transform:uppercase;color:var(--muted);margin:0 0 17px}
-#collection .printGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,42px)}
 .collectionPrint{min-width:0}
 .flipCard{display:block;position:relative;padding:0;border:0;width:100%;aspect-ratio:1/2;background:none;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;perspective:1100px;-webkit-tap-highlight-color:transparent}
 .flipCard .rotor,.flipCard .face,.flipCard img,.flipCard .face::after{position:absolute;inset:0;width:100%;height:100%}
@@ -209,13 +206,39 @@ body:has(#settlingGuide:not([hidden])) #skipGuide {background:var(--ink)}
 .collectionPrint .printLinks{display:flex;gap:16px;flex-wrap:wrap}
 .collectionPrint .flip,.collectionPrint .viewPrint,.collectionPrint .savePrint{display:inline-flex;align-items:center;min-height:44px;padding:4px 0}
 .collectionPrint .viewPrint,.collectionPrint .savePrint{color:var(--clay);text-decoration:underline;text-underline-offset:4px}
-@media(max-width:670px){
- #collection .printGrid{grid-template-columns:minmax(0,1fr);max-width:326px;margin:auto;gap:28px}
- .flipCard{width:min(100%,33vh + 56px);margin:auto}
-}
 @media(prefers-reduced-motion:reduce){
  .flipCard .rotor,.flipCard .reverse{transform:none;transition:none}
  .flipCard .reverse,.flipCard[aria-pressed=true] .face:first-child{visibility:hidden}
  .flipCard[aria-pressed=true] .reverse{visibility:visible}
  .flipCard .face::after{display:none}
 }
+
+.printCarousel{--tile:clamp(92px,min(28vw,21svh),184px);border-top:1px solid var(--line);padding:20px 0 28px}
+.ribbonCaption{text-align:center;min-height:56px}
+.ribbonCaption h2{font:400 22px/28px var(--serif);letter-spacing:-.025em}
+.ribbonCaption p{margin:4px 0 0;color:var(--muted)}
+.lensDefs{position:absolute;pointer-events:none}
+.ribbonLens{overflow:hidden}
+.ribbonTrack{display:flex;gap:12px;padding:clamp(32px,5vh,60px) calc((100% - var(--tile))/2);overflow-x:auto;align-items:center;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.ribbonTrack::-webkit-scrollbar{display:none}
+.ribbonTile{display:block;flex:0 0 var(--tile);aspect-ratio:1/2;min-width:0;padding:0;border:0;border-radius:8px;overflow:hidden;background:#e9e4d9;scroll-snap-align:center;cursor:zoom-in;touch-action:pan-x pan-y pinch-zoom}
+.ribbonTile img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.ribbonTrack.dragging{scroll-snap-type:none;cursor:grabbing}
+.ribbonControls{display:flex;align-items:center;gap:14px;justify-content:center;font-variant-numeric:tabular-nums}
+.ribbonControls button{width:44px;height:44px;font-size:20px;border-radius:50%}
+.ribbonControls button:hover:enabled{background:#eee9df}
+.ribbonControls button:disabled{opacity:.3;cursor:default}
+@media(prefers-reduced-motion:no-preference){
+ .ribbonLens{filter:url(#ribbonBend)}
+ .ribbonTrack.dragging .ribbonTile img{transform:scale(.97)}
+ .ribbonTile img{transition:transform .18s ease-out}
+ #collection:not([hidden]) .ribbonLens{animation:ribbonRise .5s ease-out both}
+ @keyframes ribbonRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+}
+#printFocus{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;padding:14px 16px;border:0;color:var(--ink);background:var(--paper);overflow:auto;font:400 14px/20px "Avenir Next",Arial,sans-serif}
+#printFocus[open]{display:flex;flex-direction:column;align-items:center}
+#printFocus::backdrop{background:var(--paper)}
+#printFocus .focusBack{align-self:flex-start;min-height:44px;padding:0 10px}
+#focusContent{width:min(100%,max(170px,calc((100dvh - 182px)/2)),460px);margin:auto}
+#focusContent .flipCard{width:100%}
+#focusContent .printLinks{justify-content:space-between}

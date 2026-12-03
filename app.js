@@ -294,6 +294,11 @@ function sharePrint(card, src) {
 
 const galleryImageURLs = new Set();
 
+function printMetadata(record) {
+  const duration = record.minutes > 0 ? record.minutes + '-minute meditation' : 'Daily meditation';
+  return [cardDate(record), duration, edition(record.art, record.coastPalette)].filter(Boolean).join(' · ');
+}
+
 function collectionPrint(record) {
   const article = document.createElement('article');
   article.className = 'collectionPrint';
@@ -312,8 +317,7 @@ function collectionPrint(record) {
   const save = article.querySelector('.savePrint');
   const name = printName(record.art);
   const verse = VERSES.find(entry => entry.verse === record.verse);
-  const duration = record.minutes > 0 ? record.minutes + '-minute meditation' : 'Daily meditation';
-  const meta = [cardDate(record), duration, edition(record.art, record.coastPalette)].filter(Boolean).join(' · ');
+  const meta = printMetadata(record);
   article.querySelector('h3').textContent = name;
   article.querySelector('.duration').textContent = meta;
   article.querySelector('.viewPrint').onclick = () => showCard(record);
@@ -409,32 +413,229 @@ function wirePrintFlip(card, flip, onChange) {
   card.onpointerleave = () => { if (!grip) rest(); };
 }
 
-function renderGallery(cards){
- for(const url of galleryImageURLs) URL.revokeObjectURL(url);
- galleryImageURLs.clear();
- $('galleryHint').hidden=!cards.length;
- const gallery=$('gallery');
- galleryVisibility.disconnect();gallerySizes.disconnect();pendingPrints.clear();gallery.replaceChildren();
- if(!cards.length){
-  gallery.innerHTML='<div class="empty"><h2>Your collection begins with a sit.</h2><a href="#practice" class="primary">Go to practice →</a></div>';
-  return;
- }
- let date='',grid;
- for(const card of cards){
-  if(card.date!==date){
-   date=card.date;
-   const section=document.createElement('section'),heading=document.createElement('h2');
-   heading.textContent=dateLabel(date,{month:'long',day:'numeric',year:'numeric'});
-   grid=document.createElement('div');grid.className='printGrid';
-   section.className='galleryDay';section.append(heading,grid);gallery.append(section);
+const printFocus = $('printFocus');
+let returnTile = null;
+let disposeCarousel = () => {};
+
+function openCollectionPrint(record, tile) {
+  clearFocusedPrint();
+  returnTile = tile;
+  const from = tile.getBoundingClientRect();
+  const article = collectionPrint(record);
+  const card = article.querySelector('.flipCard');
+  const thumbnail = tile.querySelector('img').getAttribute('src');
+  if (thumbnail) card.querySelector('img').src = thumbnail;
+  $('focusContent').replaceChildren(article);
+  printFocus.showModal();
+  card.focus({preventScroll:true});
+  if (!reducedMotion.matches) {
+    const to = card.getBoundingClientRect();
+    const dx = from.left + from.width / 2 - to.left - to.width / 2;
+    const dy = from.top + from.height / 2 - to.top - to.height / 2;
+    card.animate([{transform:`translate(${dx}px,${dy}px) scale(${from.width/to.width})`},
+                  {transform:'none'}], {duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
   }
-  grid.append(collectionPrint(card));
- }
+}
+function clearFocusedPrint() {
+  const front = $('focusContent').querySelector('img');
+  if (front) {
+    galleryVisibility.unobserve(front);
+    gallerySizes.unobserve(front);
+    pendingPrints.delete(front);
+  }
+  $('focusContent').replaceChildren();
+  for (const url of galleryImageURLs) URL.revokeObjectURL(url);
+  galleryImageURLs.clear();
+}
+printFocus.addEventListener('close', () => {
+  // A close event may arrive after the user has already opened another print.
+  if (printFocus.open) return;
+  clearFocusedPrint();
+  returnTile?.focus({preventScroll:true});
+  returnTile = null;
+});
+
+// A stationary elliptical displacement field bends the passing strip. The native
+// scroll container underneath keeps touch momentum, hit targets and tab order.
+function setRibbonLens(stage, image, filter) {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h || reducedMotion.matches) return;
+  const map = document.createElement('canvas');
+  map.width = 160;
+  map.height = Math.max(32, Math.round(160*h/w));
+  const ctx = map.getContext('2d');
+  const field = ctx.createImageData(map.width,map.height);
+  for (let y=0; y<map.height; y++) {
+    for (let x=0; x<map.width; x++) {
+      const u = (x+.5)/map.width*2-1, v = (y+.5)/map.height*2-1;
+      const edge = Math.hypot((u+.16*v)/.78,v*.68);
+      const t = Math.min(1,Math.max(0,(edge-.48)/.8));
+      const bend = t*t*(3-2*t)*Math.tanh(u*4);
+      const i = (y*map.width+x)*4;
+      field.data[i] = 128;
+      field.data[i+1] = Math.round(128+116*bend);
+      field.data[i+2] = 128;
+      field.data[i+3] = 255;
+    }
+  }
+  ctx.putImageData(field,0,0);
+  image.setAttribute('href',map.toDataURL());
+  filter.setAttribute('scale',String(Math.min(96,h*.18)));
+}
+let lastCollection;
+function renderGallery(cards) {
+  const signature = JSON.stringify(cards);
+  if (signature === lastCollection) return;
+  lastCollection = signature;
+  disposeCarousel();
+  const gallery = $('gallery');
+  galleryVisibility.disconnect();
+  gallerySizes.disconnect();
+  pendingPrints.clear();
+  gallery.replaceChildren();
+  if (printFocus.open) printFocus.close();
+  $('galleryHint').hidden = !cards.length;
+  if (!cards.length) {
+    gallery.innerHTML='<div class="empty"><h2>Your collection begins with a sit.</h2><a href="#practice" class="primary">Go to practice →</a></div>';
+    return;
+  }
+  gallery.innerHTML = `
+    <section class="printCarousel" aria-label="Collected prints" aria-roledescription="carousel">
+      <div class="ribbonCaption" aria-live="polite"><h2></h2><p></p></div>
+      <svg width="0" height="0" aria-hidden="true" class="lensDefs">
+        <defs><filter id="ribbonBend" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feImage preserveAspectRatio="none" result="field"/><feDisplacementMap in="SourceGraphic" in2="field" xChannelSelector="R" yChannelSelector="G" scale="0"/>
+        </filter></defs>
+      </svg>
+      <div class="ribbonLens"><div class="ribbonTrack"></div></div>
+      <div class="ribbonControls"><button type="button" aria-label="Previous card">←</button>
+        <span class="ribbonCount"></span><button type="button" aria-label="Next card">→</button></div>
+    </section>`;
+  const track = gallery.querySelector('.ribbonTrack');
+  const caption = gallery.querySelector('.ribbonCaption');
+  const count = gallery.querySelector('.ribbonCount');
+  const [previous,next] = gallery.querySelectorAll('.ribbonControls button');
+  // A few bookend tiles keep the row continuous across its first and last print.
+  const countCards = cards.length;
+  const padding = countCards >= 3 ? Math.min(6,countCards) : 0;
+  const wrap = i => (i % countCards + countCards) % countCards;
+  const tiles = Array.from({length:countCards + 2*padding}, (_, slot) => {
+    const i = wrap(slot-padding), record = cards[i];
+    const tile = document.createElement('button');
+    tile.className = 'ribbonTile';
+    tile.type = 'button';
+    tile.tabIndex = -1;
+    if (slot < padding || slot >= padding+countCards) tile.setAttribute('aria-hidden','true');
+    tile.setAttribute('aria-label', 'Open '+printName(record.art)+', '+cardDate(record)+', card '+(i+1)+' of '+cards.length);
+    const img = document.createElement('img');
+    img.alt = '';
+    img.draggable = false;
+    tile.append(img);
+    track.append(tile);
+    galleryCards.set(img,record);
+    galleryVisibility.observe(img);
+    return tile;
+  });
+  let current = -1, step = 0, frame = 0, snapTimer = 0;
+  const tileFor = i => tiles[padding+i];
+  function select(i) {
+    if (i===current) return;
+    if (current>=0) tileFor(current).tabIndex = -1;
+    current=i;
+    tileFor(i).tabIndex=0;
+    const record=cards[i];
+    caption.querySelector('h2').textContent = printName(record.art);
+    caption.querySelector('p').textContent = printMetadata(record);
+    count.textContent = (i+1)+' / '+cards.length;
+    previous.disabled=!padding && i===0;
+    next.disabled=!padding && i===cards.length-1;
+  }
+  function move(i, smooth=false) {
+    clearTimeout(snapTimer);
+    if (padding && !smooth) i=wrap(i);
+    if (!padding) i=Math.max(0,Math.min(cards.length-1,i));
+    track.scrollTo({left:(padding+i)*step,behavior:smooth&&!reducedMotion.matches?'smooth':'instant'});
+    if (!smooth || reducedMotion.matches) select(wrap(i));
+  }
+  function resize() {
+    if (!track.clientWidth) return;
+    step = tiles[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+    move(Math.max(current,0));
+    setRibbonLens(track,gallery.querySelector('feImage'),gallery.querySelector('feDisplacementMap'));
+  }
+  const size = new ResizeObserver(resize);
+  size.observe(track);
+  reducedMotion.addEventListener('change',resize);
+  disposeCarousel = () => {
+    size.disconnect();
+    reducedMotion.removeEventListener('change',resize);
+    cancelAnimationFrame(frame);
+    clearTimeout(snapTimer);
+  };
+  select(0);
+  resize();
+  track.onscroll = () => {
+    if (!step || frame) return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      const slot=Math.max(0,Math.min(tiles.length-1,Math.round(track.scrollLeft/step)));
+      select(wrap(slot-padding));
+      clearTimeout(snapTimer);
+      if (padding && (slot<padding || slot>=padding+countCards)) {
+        snapTimer=setTimeout(()=>{if(!drag) move(current);},160);
+      }
+    });
+  };
+  previous.onclick=()=>move(current-1,true);
+  next.onclick=()=>move(current+1,true);
+  track.onkeydown=e=>{
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+    e.preventDefault();
+    const index = {ArrowLeft:current-1,ArrowRight:current+1,Home:0,End:countCards-1}[e.key];
+    move(index);
+    tileFor(current).focus({preventScroll:true});
+  };
+  let drag=null, swallowClick=false;
+  track.onpointerdown=e=>{
+    swallowClick=false;
+    if (e.pointerType==='mouse' && e.button===0) drag={x:e.clientX,left:track.scrollLeft,id:e.pointerId};
+  };
+  track.onpointermove=e=>{
+    if (!drag || e.pointerId!==drag.id || !e.buttons) return;
+    const dx=e.clientX-drag.x;
+    if (!swallowClick && Math.abs(dx)<6) return;
+    if (!swallowClick) track.setPointerCapture(e.pointerId);
+    swallowClick=true;
+    track.classList.add('dragging');
+    track.scrollLeft=drag.left-dx;
+  };
+  track.onpointerup=track.onpointercancel=track.onlostpointercapture=()=>{
+    if (!drag) return;
+    drag=null;
+    track.classList.remove('dragging');
+    if (swallowClick && step) move(Math.round(track.scrollLeft/step)-padding,true);
+  };
+  track.onclick=e=>{
+    const tile=e.target.closest('.ribbonTile');
+    if (!tile || (swallowClick && e.detail)) return;
+    const i=wrap(tiles.indexOf(tile)-padding);
+    openCollectionPrint(cards[i],tile);
+    returnTile=tileFor(i);
+    move(i);
+  };
+  track.addEventListener('wheel',e=>{
+    if(e.ctrlKey || Math.abs(e.deltaX)>=Math.abs(e.deltaY)) return;
+    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?track.clientWidth:1);
+    if ((delta<0 && track.scrollLeft<=0) || (delta>0 && track.scrollLeft>=track.scrollWidth-track.clientWidth-1)) return;
+    e.preventDefault();
+    track.scrollBy({left:delta,behavior:'instant'});
+  },{passive:false});
 }
 const pages=['practice','collection','about'];
 function route(){
  const hash=location.hash.slice(1);
  const current=pages.includes(hash)?hash:'practice';
+ if(current!=='collection' && printFocus.open) printFocus.close();
  for(const page of pages){
   $(page).hidden=page!==current;
   $(page+'Link').setAttribute('aria-current',page===current?'page':'false');

@@ -211,7 +211,7 @@ button.dailycard:hover #latestTitle,button.dailycard:focus-visible #latestTitle{
 #practice .label,#practice .day span,#practice #phase{font:600 var(--home-meta)/1.4 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase}
 #practice #weekcount{font-size:var(--home-action);line-height:1.4;color:var(--muted)}
 #practice #choices [aria-pressed=true]{border-color:var(--moon);background:var(--selected);color:var(--moon)}
-#practice .primary:hover:enabled{background:var(--moon-hover)}
+#practice .primary:hover:enabled{background:var(--moon-hover);color:var(--on-moon)}
 #practice .primary:active:enabled,#practice #choices button:active:enabled{background:var(--moon-pressed);color:var(--on-moon)}
 #water{width:100%;position:relative;aspect-ratio:800/660;overflow:hidden;background:#244957;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #water[role=slider]{cursor:ew-resize}
@@ -353,7 +353,7 @@ body.sitting #practice:not([hidden]){
 .sitting #practice #settlingGuide{width:auto;max-width:100%;margin:8px 0 16px;text-align:center}
 .sitting #practice #settlingCues{font:400 clamp(16px,2vw,19px)/1.45 var(--serif);gap:4px;color:inherit;text-wrap:pretty}
 .sitting #practice .actions button{
- flex:0 1 auto;min-width:92px;background:rgba(41,37,34,.65);color:#f4dc9a;border:1px solid #978969;
+ flex:0 1 auto;min-width:92px;background:rgba(41,37,34,.75);color:var(--moon);border:1px solid #978969;
 }
 @media(min-width:761px){.sitting #practice .practice-rail{padding-bottom:clamp(30px,6vh,75px)}}
 /* The stage clips the growing view while the artwork keeps its proportions. */

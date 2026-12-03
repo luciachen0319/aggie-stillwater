@@ -1,7 +1,7 @@
 :root {
   color-scheme:dark;
   --paper:#101b2b; --ink:#f1ead7; --muted:#b4c0ce; --line:#334657;
-  --moon:#e6d6a3; --pine:#27473e; --surface:#1d3042;
+  --moon:#e6d6a3; --indigo:#293e64; --indigo-hover:#384f79; --indigo-pressed:#223455; --surface:#1d3042;
   --serif:Baskerville,"Iowan Old Style","Palatino Linotype",Georgia,serif;
   font:16px/1.5 "Avenir Next","Segoe UI",Arial,sans-serif;
   color:var(--ink); background:var(--paper); -webkit-text-size-adjust:100%;
@@ -41,7 +41,7 @@ h2{letter-spacing:-.04em;line-height:1.12}
 #choices,.actions,.wallActions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 #choices{gap:3px;margin-bottom:24px}
 #choices button{min-height:42px;padding:6px 11px;border:1px solid transparent;font-size:13px}
-#choices [aria-pressed=true]{border-color:var(--ink);background:var(--pine);color:var(--moon)}
+#choices [aria-pressed=true]{border-color:var(--ink);background:var(--indigo);color:var(--moon)}
 #choices button:hover,.secondary:hover{background:var(--surface)}
 .primary,.secondary,.textbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .primary,.secondary{min-height:44px;padding:10px 20px;border:1px solid var(--ink);font-size:14px;font-weight:600;text-decoration:none}
@@ -53,7 +53,7 @@ h2{letter-spacing:-.04em;line-height:1.12}
 .sitting #firstSitNote{display:none}
 .dailycard{min-width:0}
 .mount{display:grid;place-items:center;background:var(--surface);padding:24px;box-shadow:inset 0 0 0 1px #44351d0c}
-.artbox{position:relative;width:min(100%,clamp(185px,17vw,260px));aspect-ratio:1/2;background:var(--pine);box-shadow:0 1px 3px #30271927}
+.artbox{position:relative;width:min(100%,clamp(185px,17vw,260px));aspect-ratio:1/2;background:var(--indigo);box-shadow:0 1px 3px #30271927}
 .artbox img{display:block;width:100%;height:100%;object-fit:contain}
 figcaption{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;padding:14px 0 0}
 figcaption h2{font-size:30px;margin-top:2px}figcaption p,.textbtn{font-size:13px;color:var(--muted)}.textbtn{text-decoration:underline;text-underline-offset:4px;min-height:44px}
@@ -62,7 +62,7 @@ figcaption h2{font-size:30px;margin-top:2px}figcaption p,.textbtn{font-size:13px
 #week{display:grid;grid-template-columns:repeat(7,1fr);width:min(62%,640px);gap:6px}
 .day{text-align:center;display:grid;justify-items:center;gap:7px}.day span{font-size:10px}
 .day b{display:grid;place-items:center;height:31px;min-width:31px;font:22px var(--serif)}
-.day.today b{outline:1px solid var(--moon);color:var(--moon)}.day.done b{background:var(--pine);color:var(--moon);transform:rotate(-4deg)}
+.day.today b{outline:1px solid var(--moon);color:var(--moon)}.day.done b{background:var(--indigo);color:var(--moon);transform:rotate(-4deg)}
 footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:25px 0;color:var(--muted);font-size:12px}
 footer span{display:flex;align-items:center;gap:8px}footer img{width:19px;height:19px}
 .sitting #practice .board{display:flex;justify-content:center;min-height:min(650px,75dvh)}
@@ -164,7 +164,7 @@ dialog p{color:var(--muted)}
 .moon-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}
 .moon-controls>*{grid-column:1/-1}
 .moon-controls .actions{grid-column:1/-1;flex-wrap:nowrap}
-.moon-controls .primary{min-width:0;flex:1;min-height:44px;background:var(--pine);border-color:#637e6f;color:var(--ink)}
+.moon-controls .primary{min-width:0;flex:1;min-height:44px;background:var(--indigo);border-color:#6d82a3;color:var(--ink)}
 .practice-rail .dailycard{display:grid;grid-template-columns:minmax(85px,36%) minmax(0,1fr);align-items:center;gap:16px;position:relative;margin:22px 0 0;padding:15px 0;border-top:1px solid var(--line)}
 .dailycard .mount,.dailycard .artbox{width:100%;height:100%;aspect-ratio:2.05;display:block;padding:0;box-shadow:none}
 .dailycard .cardCaption{display:grid;gap:3px;text-align:left}
@@ -209,8 +209,9 @@ button.dailycard:hover #latestTitle,button.dailycard:focus-visible #latestTitle{
 #practice #choices button,#practice .actions button,#practice .textbtn,#firstSitNote{font-size:var(--home-action);line-height:1.4}
 #practice .label,#practice .day span,#practice #phase{font:600 var(--home-meta)/1.4 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase}
 #practice #weekcount{font-size:var(--home-action);line-height:1.4;color:var(--muted)}
-#practice #choices [aria-pressed=true]{border-color:var(--moon);background:var(--pine);color:var(--moon)}
-#practice .primary:hover:enabled{background:#375a4d}
+#practice #choices [aria-pressed=true]{border-color:var(--moon);background:var(--indigo);color:var(--moon)}
+#practice .primary:hover:enabled{background:var(--indigo-hover)}
+#practice .primary:active:enabled,#practice #choices button:active{background:var(--indigo-pressed)}
 #water{width:100%;position:relative;aspect-ratio:800/660;overflow:hidden;background:#244957;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #water[role=slider]{cursor:ew-resize}
 #lake{display:block;width:100%;height:100%}

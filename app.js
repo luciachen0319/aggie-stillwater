@@ -120,8 +120,7 @@ function timerDisplay(){
 function renderTimer(){
  document.body.classList.toggle('sitting',!!active);
  moonTimer.sync();
- $('minuteSteps').hidden=$('moonHint').hidden=!!active;
- $('less').disabled=duration===0;$('more').disabled=duration===60;
+ $('digits').parentElement.hidden=!active;
  $('begin').disabled=!active && duration===0;
  timerDisplay();$('choices').hidden=!!active;$('end').hidden=!active;
  document.querySelectorAll('[data-min]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.min)===duration));$('custom').setAttribute('aria-pressed',duration>0&&!presets.includes(duration));$('custom').querySelector('span').textContent=duration&&!presets.includes(duration)?duration+' min':'Custom';$('bell').checked=read('bell',true)}
@@ -130,8 +129,6 @@ function setDuration(n){
  if(active||!Number.isFinite(minutes)||minutes===duration)return;
  duration=minutes;write('duration',duration);renderTimer();
 }
-$('less').onclick=()=>setDuration(duration-1);
-$('more').onclick=()=>setDuration(duration+1);
 document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>setDuration(Number(b.dataset.min)));
 $('custom').onclick=()=>{$('minutes').value=duration;$('customDialog').showModal();$('minutes').select()};
 $('customForm').onsubmit=e=>{e.preventDefault();if($('minutes').checkValidity()){setDuration(Number($('minutes').value));$('customDialog').close()}};
@@ -212,7 +209,7 @@ function renderJournal(){
  $('firstSitNote').hidden=!!heroCard;
  if(heroCard){
   $('printDate').dateTime=heroCard.date;
-  $('printDate').textContent=dateLabel(heroCard.date,{month:'short',day:'numeric',year:'numeric'});
+  $('printDate').textContent=dateLabel(heroCard.date,heroCard.date.slice(0,4)===key.slice(0,4)?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'});
   $('printTitle').textContent=printName(heroCard.art);
   renderHero();
  }

@@ -1,20 +1,15 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f6ef"><meta name="description" content="A daily meditation timer and collection of illustrated Buddhist reflections from Texas A&M Zen Buddhist Student Association."><title>Stillwater · Daily meditation</title>
-<link rel="icon" href="mark.svg?v=exhibition" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=water-moon-1">
-<script defer src="verses.js?v=zen-anthology"></script><script defer src="qr.js"></script><script defer src="share.js?v=flip-prints"></script><script defer src="coast.js?v=peeling-breakers"></script><script defer src="ogl.min.js"></script><script defer src="flex-carousel.js"></script><script defer src="moon-timer.js?v=water-moon-1"></script><script defer src="app.js?v=water-moon-1"></script></head>
-<body><a href="#main" class="skip">Skip to content</a><header><div class="bar"><a href="#practice" class="brand"><img src="mark.svg?v=exhibition" alt="">Stillwater</a><nav aria-label="Main navigation"><a id="practiceLink" href="#practice">Practice</a><a id="collectionLink" href="#collection">My cards</a><a id="aboutLink" href="#about">About</a></nav></div></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101917"><meta name="description" content="A daily meditation timer and collection of illustrated Buddhist reflections from Texas A&M Zen Buddhist Student Association."><title>Stillwater · Daily meditation</title>
+<link rel="icon" href="mark.svg?v=moonlit-practice" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=moonlit-practice">
+<script defer src="verses.js?v=zen-anthology"></script><script defer src="qr.js"></script><script defer src="share.js?v=flip-prints"></script><script defer src="coast.js?v=peeling-breakers"></script><script defer src="ogl.min.js"></script><script defer src="flex-carousel.js"></script><script defer src="moon-timer.js?v=moonlit-practice"></script><script defer src="app.js?v=moonlit-practice"></script></head>
+<body><a href="#main" class="skip">Skip to content</a><header><div class="bar"><a href="#practice" class="brand"><img src="mark.svg?v=moonlit-practice" alt="">Stillwater</a><nav aria-label="Main navigation"><a id="practiceLink" href="#practice">Practice</a><a id="collectionLink" href="#collection">My cards</a><a id="aboutLink" href="#about">About</a></nav></div></header>
 <main id="main" tabindex="-1">
 <section id="practice">
-  <div class="board">
-    <section class="timerpanel" aria-labelledby="timerTitle">
-      <time id="today" class="label"></time>
-      <h1 id="timerTitle">Daily <em>practice</em></h1>
-      <div class="moon-layout"><figure class="moon-print">
-        <div id="water" role="slider" aria-label="Meditation duration" aria-describedby="moonHint" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" tabindex="0"><canvas id="lake" aria-hidden="true"></canvas></div>
-        <figcaption><span>Moon on water</span><span id="moonCaption" class="label">New moon</span></figcaption>
-      </figure><div class="moon-controls">
-      <div class="readout"><span id="digits" role="timer" aria-label="Time remaining">0</span><span id="phase">min</span><div id="minuteSteps"><button id="less" aria-label="One minute less">−</button><button id="more" aria-label="One minute more">+</button></div></div>
-      <p id="moonHint">Drag the moon to the right to add time, up to 60 minutes.</p>
+<div class="practice-spread"><figure class="water-scene">
+ <div id="water" role="slider" aria-label="Meditation duration" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" tabindex="0"><canvas id="lake" aria-hidden="true"></canvas></div>
+ <div class="scene-heading"><time id="today" class="label"></time><h1 id="timerTitle">Daily <em>practice</em></h1></div>
+ <figcaption><span>Moon on water</span><span id="moonCaption" class="label"></span></figcaption></figure><div class="practice-rail"><section class="timerpanel" aria-labelledby="timerTitle"><div class="moon-controls">
+      <div class="readout" hidden><span id="digits" role="timer" aria-label="Time remaining"></span><span id="phase"></span></div>
       <div id="settlingGuide" role="region" hidden tabindex="-1" aria-label="Before you sit" aria-describedby="settlingCues">
         <div id="settlingCues">
           <p>Bring your attention to your breath.</p>
@@ -25,12 +20,10 @@
       <div id="choices" role="group" aria-label="Session duration"><button data-min="5">5 min</button><button data-min="10">10 min</button><button data-min="15">15 min</button><button data-min="20">20 min</button><button id="custom" aria-label="Set custom duration"><i data-icon="sliders"></i><span>Custom</span></button></div>
 <div class="actions"><button id="begin" class="primary"><i data-icon="play"></i>Begin sitting</button><button id="skipGuide" class="primary" hidden>Start now</button><button id="end" class="secondary" hidden>End sit</button></div>
 <label class="sound"><i data-icon="bell"></i>Ending bowl<input type="checkbox" id="bell"><span class="switch"></span></label>
-<p id="firstSitNote" hidden>Your first sit adds a print to your collection.</p></div></div></section>
-<figure class="dailycard" id="latestPrint" hidden>
+<p id="firstSitNote" hidden>Your first sit adds a print to your collection.</p></div></section><figure class="dailycard" id="latestPrint" hidden>
   <div class="mount"><div class="artbox"><img id="heroArt" alt=""></div></div>
   <figcaption><div><span class="label">Latest print · <time id="printDate"></time></span><h2 id="printTitle">Daily print</h2></div><button class="textbtn" id="openToday">View print ↗</button></figcaption>
-</figure></div>
-<section class="weekpanel"><div class="weekheading"><h2>Your week</h2><p id="weekcount"></p></div><div id="week" aria-label="Practice days this week"></div></section></section>
+</figure><section class="weekpanel"><div class="weekheading"><h2>Your week</h2><p id="weekcount"></p></div><div id="week" aria-label="Practice days this week"></div></section></div></div></section>
 <section id="collection" hidden><div class="intro"><h1>My <em>cards</em></h1><p id="galleryHint">Swipe through your prints. Open one, then tap it to see its verse.</p></div><div id="gallery"></div></section>
 <section id="about" aria-labelledby="aboutTitle" hidden>
   <div class="aboutLayout">
@@ -48,7 +41,7 @@
     </figure>
   </div>
 </section>
-<footer><span><img src="mark.svg?v=exhibition" alt=""> Texas A&amp;M Zen Buddhist Student Association</span><span>Stillwater · Daily meditation</span></footer></main>
+<footer><span><img src="mark.svg?v=moonlit-practice" alt=""> Texas A&amp;M Zen Buddhist Student Association</span><span>Stillwater · Daily meditation</span></footer></main>
 <dialog id="printFocus" aria-label="Selected print"><button type="button" class="focusBack close">← Back to my cards</button><div id="focusContent"></div></dialog>
 <dialog id="customDialog"><form id="customForm"><div class="modalhead"><h2>Set your duration</h2><button type="button" class="icon close" aria-label="Close"><i data-icon="x"></i></button></div><label for="minutes">Meditation time in minutes</label><input type="number" id="minutes" min="1" max="60" step="1" required><p>Choose 1 to 60 minutes.</p><button class="primary">Set duration</button></form></dialog>
 <dialog id="endDialog"><div class="modalhead"><h2>End this sit?</h2><button class="icon close" aria-label="Close"><i data-icon="x"></i></button></div><p>Ending early will discard this session. Complete the timer to collect your daily card.</p><div class="actions"><button class="primary close">Keep sitting</button><button class="secondary" id="confirmEnd">End session</button></div></dialog>

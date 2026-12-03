@@ -124,7 +124,7 @@ function reed(x,y,h,lean,ink,width,heads){
 }
 for(const [count,far] of [[13,true],[19,false]])for(let i=0;i<count;i++){
  const x=-38+rand()**1.4*260,h=(far?66:82)+rand()*(far?155:207);
- reed(x,H+8+rand()*38,h,(x-110)*.6-12+rand()*68,far?'#285057':(rand()>.58?'#1b3740':'#172e38'),2.4+rand()*3,rand()>.62);
+ reed(x,H+8+rand()*38,h,(x-110)*.6-12+rand()*68,far?'#285057':(rand()>.58?'#1b3740':'#172e38'),2.4+rand()*3,rand()>.62 && (far || (i!==2 && i!==15)));
 }
 for(let i=0;i<8;i++)reed(736+rand()*108,H+30,85+rand()*150,-15-rand()*86,'#203f48',2+2*rand(),rand()>.7);
 // A fixed print impression sits above the water, so its fibres never swim with the waves.
@@ -432,7 +432,7 @@ function sync(){
  surface.setAttribute('role',editable?'slider':'img');
  surface.tabIndex=editable?0:-1;
  surface.setAttribute('aria-label',editable?'Meditation duration':'Moon reflected on water');
- for(const [attr,value] of Object.entries({'aria-valuemin':0,'aria-valuemax':60,'aria-valuenow':getMinutes(),'aria-valuetext':getMinutes()+' minutes','aria-describedby':'moonHint'})){
+ for(const [attr,value] of Object.entries({'aria-valuemin':0,'aria-valuemax':60,'aria-valuenow':getMinutes(),'aria-valuetext':getMinutes()+' minutes'})){
   if(editable)surface.setAttribute(attr,value);else surface.removeAttribute(attr);
  }
  if(!editable)drag=null;

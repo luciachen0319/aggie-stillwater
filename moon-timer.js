@@ -510,7 +510,7 @@ function rememberHint(){
 function dismissHint(){rememberHint();hintDone=true}
 function firstRipple(now){
  if(hintDone)return null;
- if(reduced.matches || session() || getMinutes()>0){dismissHint();return null}
+ if(reduced.matches || session()){dismissHint();return null}
  if(hintStart===null)hintStart=now+680;
  const u=(now-hintStart)/1650;
  if(u<0)return null;

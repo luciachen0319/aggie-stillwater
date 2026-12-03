@@ -92,8 +92,8 @@ function renderHero(){
 new ResizeObserver(renderHero).observe(artbox);
 let duration=savedDuration(),active=read('timer'),interval=null,audioCtx=null,displayedDay='';
 function savedDuration(){
- const minutes=read('duration',0);
- return Number.isInteger(minutes)?Math.min(60,Math.max(0,minutes)):0;
+ const minutes=read('duration');
+ return Number.isInteger(minutes)?Math.min(60,Math.max(0,minutes)):5;
 }
 const journalDay=()=>dateKey();
 function remaining(){return active?Math.max(0,active.deadline?active.deadline-Date.now():active.left):duration*60000}
@@ -101,6 +101,27 @@ const settlingMs=10000;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const moonTimer=createMoonTimer({session:()=>active,getMinutes:()=>duration,setMinutes:setDuration});
 let displayedPhase='';
+const practice=$('practice');
+const sittingBackground=document.querySelectorAll('body > .skip, body > header, main > footer');
+let sittingInView=false;
+function updateSittingFocus(){
+ const sitting=!!active&&!practice.hidden;
+ if(sitting===sittingInView)return;
+ sittingInView=sitting;
+ for(const element of sittingBackground)element.inert=sitting;
+ if(!practice.hidden){
+  const target=sitting&&!$('settlingGuide').hidden?$('settlingGuide'):$('begin');
+  (target.disabled?$('water'):target).focus({preventScroll:true});
+ }
+}
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Tab'||event.ctrlKey||event.altKey||event.metaKey||!sittingInView||document.querySelector('dialog[open]'))return;
+ const start=$('begin').hidden?$('skipGuide'):$('begin');
+ const end=$('end'),focused=document.activeElement;
+ if(focused===start&&!event.shiftKey||focused===end&&event.shiftKey)return;
+ event.preventDefault();
+ (event.shiftKey?end:start).focus();
+});
 function timerDisplay(){
  const guideMs=Math.max(0,(active?.startsAt||0)-Date.now());
  const phase=guideMs?'Settling in':active?(active.deadline?'Sitting':'Paused'):'min';
@@ -126,6 +147,7 @@ function renderTimer(){
  const choices=document.querySelectorAll('[data-min]');
  for(const button of choices)button.setAttribute('aria-pressed',Number(button.dataset.min)===duration);
  if(!active)$('begin').innerHTML=icon('play')+t('Begin sitting · {n} min',{n:duration});
+ updateSittingFocus();
 }
 function setDuration(n){
  const minutes=Math.min(60,Math.max(0,Math.round(n)));
@@ -205,7 +227,6 @@ $('begin').onclick=()=>{
   active={minutes:active.minutes,deadline:Date.now()+active.left};
  }
  write('timer',active);enterSitting(renderTimer);
- if(!$('settlingGuide').hidden)$('settlingGuide').focus({preventScroll:true});
 };
 $('skipGuide').onclick=()=>{
  active=read('timer');
@@ -677,6 +698,7 @@ function route(){
   $(page).hidden=page!==current;
   $(page+'Link').setAttribute('aria-current',page===current?'page':'false');
  }
+ if(document.body.classList.contains('sitting'))updateSittingFocus();
 }
 const aboutImage=$('aboutPrint');
 new ResizeObserver(()=>renderCardImage(aboutImage,{art:13,seed:887},aboutImage.parentElement)).observe(aboutImage.parentElement);
@@ -740,4 +762,4 @@ async function openVerse(card,src){view=card;const v=localizedVerse(card.verse),
 function filename(){return 'Stillwater-'+(view.finished||view.date)+'.png'}
 $('save').onclick=()=>{if(blob){window.downloadShareCard(blob,filename());$('shareStatus').textContent=t('Your card is ready to save.')}};
 $('share').onclick=async()=>{if(!blob)return;try{const file=new File([blob],filename(),{type:'image/png'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:t('Stillwater · Daily reflection')});$('shareStatus').textContent=t('Card shared.')}else{window.downloadShareCard(blob,filename());$('shareStatus').textContent=t('Your PNG is ready to post on your favorite platform.')}}catch(e){if(e.name!=='AbortError')$('shareStatus').textContent=t('Use Save PNG to share the image.')}};
-renderTimer();renderJournal();route();tick();interval=setInterval(tick,350);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+route();renderTimer();renderJournal();tick();interval=setInterval(tick,350);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});

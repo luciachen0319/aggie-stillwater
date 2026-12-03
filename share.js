@@ -4,8 +4,11 @@
   const WIDTH = 1080;
   const HEIGHT = 2160;
   const MARGIN = 84;
-  const SERIF = 'Baskerville, "Iowan Old Style", Georgia, serif';
-  const SANS = 'Arial, sans-serif';
+  const cjk = locale !== 'en';
+  const chinese = locale === 'zh-Hans' ? 'SC' : 'TC';
+  const SERIF = cjk ? '"Noto Serif CJK ' + chinese + '", "Songti ' + chinese + '", serif'
+    : 'Baskerville, "Iowan Old Style", Georgia, serif';
+  const SANS = cjk ? '"PingFang ' + chinese + '", "Noto Sans CJK ' + chinese + '", sans-serif' : 'Arial, sans-serif';
 
   function cardQR(url) {
     // UTF-8 / URL encoding keeps international domains and paths scannable.
@@ -20,7 +23,7 @@
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = (count + 2 * quiet) * size;
     canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", "Scan to open Stillwater meditation");
+    canvas.setAttribute("aria-label", t("Scan to open Stillwater meditation"));
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -36,8 +39,9 @@
   function wrap(ctx, text, maxWidth) {
     const lines = [];
     let line = "";
-    for (const word of text.trim().split(/\s+/)) {
-      const candidate = line ? line + " " + word : word;
+    const tokens = cjk ? text.trim().match(/[「《“（]*[^」》”），。！？；：、][」》”），。！？；：、]*/gu) || [] : text.trim().split(/\s+/);
+    for (const word of tokens) {
+      const candidate = line && !cjk ? line + " " + word : line + word;
       if (line && ctx.measureText(candidate).width > maxWidth) {
         lines.push(line);
         line = word;
@@ -105,9 +109,9 @@
     const ctx = canvas.getContext('2d');
     const textWidth = WIDTH - MARGIN * 2;
     ctx.font = '66px ' + SERIF;
-    const lines = wrap(ctx, '“' + quote.trim() + '”', textWidth);
+    const lines = wrap(ctx, quoteMarks(quote.trim()), textWidth);
     ctx.font = '42px ' + SANS;
-    const source = wrap(ctx, citation || ('Dhammapada ' + verse), textWidth);
+    const source = wrap(ctx, citation || (t('Dhammapada') + ' ' + verse), textWidth);
     const citationY = 168 + lines.length * 84 + 28;
     const clearTextEnd = Math.max(.25, (citationY + source.length * 60) / HEIGHT);
 
@@ -140,7 +144,7 @@
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#4f5356';
-    const duration = minutes > 0 ? minutes + '-minute meditation' : 'Daily meditation';
+    const duration = minutes > 0 ? t('{n}-minute meditation',{n:minutes}) : t('Daily meditation');
     ctx.fillText([dateLabel, duration].filter(Boolean).join(' · '), MARGIN, 67);
     ctx.fillStyle = '#232527';
     ctx.font = '66px ' + SERIF;
@@ -152,8 +156,14 @@
     ctx.font = 'italic 66px Georgia, serif';
     ctx.fillText('Stillwater', MARGIN, HEIGHT - 245);
     ctx.font = '42px ' + SANS;
-    ctx.fillText('Texas A&M Zen Buddhist', MARGIN, HEIGHT - 142);
-    ctx.fillText('Student Association', MARGIN, HEIGHT - 82);
+    if (cjk) {
+      const [school, club] = t('Texas A&M Zen Buddhist Student Association').split(/(?=禅宗|禪宗)/);
+      ctx.fillText(school, MARGIN, HEIGHT - 142);
+      ctx.fillText(club, MARGIN, HEIGHT - 82);
+    } else {
+      ctx.fillText('Texas A&M Zen Buddhist', MARGIN, HEIGHT - 142);
+      ctx.fillText('Student Association', MARGIN, HEIGHT - 82);
+    }
     const qr = cardQR(url);
     const size = qr.width / 2;
     ctx.imageSmoothingEnabled = false;

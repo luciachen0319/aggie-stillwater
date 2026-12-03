@@ -364,3 +364,42 @@ body.sitting #practice:not([hidden]){
  .sitting #practice .practice-rail{animation:settle-text .65s .42s ease-out backwards}
  @keyframes settle-text{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
+
+#language{
+ align-self:center;min-height:36px;max-width:100%;padding:4px 6px;
+ border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);
+ font-family:inherit;font-size:13px;
+}
+html[lang^="zh"]{
+ --serif:"Songti TC","Noto Serif CJK TC",PMingLiU,serif;
+ --chinese-sans:"PingFang TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+ font-family:var(--chinese-sans);
+}
+html[lang="zh-Hans"]{
+ --serif:"Songti SC","Noto Serif CJK SC",SimSun,serif;
+ --chinese-sans:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+}
+html[lang^="zh"] .brand{font-family:Baskerville,"Iowan Old Style",Georgia,serif}
+html[lang^="zh"] :is(#latestTitle,.aboutCopy h1,#collection h1){letter-spacing:0}
+html[lang^="zh"] :is(.label,.printMeta,.day span,#practice #phase,#practice .day span,#practice .label){
+ font-family:var(--chinese-sans);letter-spacing:.025em;
+}
+html[lang^="zh"] .wallVerse blockquote{line-height:1.45}
+@media(max-width:620px){
+ header .bar{width:calc(100% - 24px)}
+ header nav{gap:clamp(6px,2vw,12px)}
+ header nav a{white-space:nowrap}
+ #language{min-height:32px;font-size:12px}
+}
+@media(max-width:370px){
+ header .brand{font-size:22px}
+ header .brand img{width:21px;height:21px}
+ header nav a{font-size:12px}
+ #language{padding-inline:3px}
+}
+@media(max-width:420px){
+ header .bar{flex-wrap:wrap;column-gap:8px}
+ header .brand{padding-block:6px}
+ header nav{min-height:41px;gap:7px;flex:1;justify-content:flex-end}
+ header nav a{font-size:12px}
+}

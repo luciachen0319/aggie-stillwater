@@ -563,8 +563,8 @@ function sync(){
  const editable=!session();
  surface.setAttribute('role',editable?'slider':'img');
  surface.tabIndex=editable?0:-1;
- surface.setAttribute('aria-label',editable?'Meditation duration':'Moon reflected on water');
- for(const [attr,value] of Object.entries({'aria-valuemin':0,'aria-valuemax':60,'aria-valuenow':getMinutes(),'aria-valuetext':getMinutes()+' minutes'})){
+ surface.setAttribute('aria-label',t(editable?'Meditation duration':'Moon reflected on water'));
+ for(const [attr,value] of Object.entries({'aria-valuemin':0,'aria-valuemax':60,'aria-valuenow':getMinutes(),'aria-valuetext':t('{n} minutes',{n:getMinutes()})})){
   if(editable)surface.setAttribute(attr,value);else surface.removeAttribute(attr);
  }
  if(!editable)drag=null;

@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#292522"><meta name="description" content="A daily meditation timer and collection of illustrated Buddhist reflections from Texas A&M Zen Buddhist Student Association."><title>Stillwater · Daily meditation</title>
-<link rel="icon" href="mark.svg?v=charcoal-moon" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=woodblock-shore">
-<script defer src="verses.js?v=zen-anthology"></script><script defer src="qr.js"></script><script defer src="share.js?v=flip-prints"></script><script defer src="coast.js?v=peeling-breakers"></script><script defer src="ogl.min.js"></script><script defer src="flex-carousel.js"></script><script defer src="moon-timer.js?v=fine-impression"></script><script defer src="app.js?v=sitting-expansion"></script></head>
-<body><a href="#main" class="skip">Skip to content</a><header><div class="bar"><a href="#practice" class="brand"><img src="mark.svg?v=charcoal-moon" alt="">Stillwater</a><nav aria-label="Main navigation"><a id="practiceLink" href="#practice">Practice</a><a id="collectionLink" href="#collection">My cards</a><a id="aboutLink" href="#about">About</a></nav></div></header>
+<link rel="icon" href="mark.svg?v=charcoal-moon" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=languages">
+<script defer src="verses.js?v=zen-anthology"></script><script defer src="locales.js?v=languages"></script><script defer src="qr.js"></script><script defer src="share.js?v=languages"></script><script defer src="coast.js?v=peeling-breakers"></script><script defer src="ogl.min.js"></script><script defer src="flex-carousel.js"></script><script defer src="moon-timer.js?v=languages"></script><script defer src="app.js?v=languages"></script></head>
+<body><a href="#main" class="skip">Skip to content</a><header><div class="bar"><a href="#practice" class="brand"><img src="mark.svg?v=charcoal-moon" alt="">Stillwater</a><nav aria-label="Main navigation"><a id="practiceLink" href="#practice">Practice</a><a id="collectionLink" href="#collection">My cards</a><a id="aboutLink" href="#about">About</a><select id="language" aria-label="Language"><option value="en" lang="en">English</option><option value="zh-Hans" lang="zh-Hans">简体中文</option><option value="zh-Hant" lang="zh-Hant">繁體中文</option></select></nav></div></header>
 <main id="main" tabindex="-1">
 <section id="practice">
 <div class="practice-spread"><figure class="water-scene">
@@ -22,11 +22,11 @@
   <span class="mount"><span class="artbox"><img id="heroArt" alt=""></span></span>
   <span class="cardCaption"><span class="label" id="latestLabel">Latest card · <time id="cardDate"></time></span><span id="latestTitle"></span></span>
 </button><section class="weekpanel"><div class="weekheading"><h2>Your week</h2><p id="weekcount"></p></div><div id="week" aria-label="Practice days this week"></div></section></div></div></section>
-<section id="collection" hidden><div class="intro"><h1>My <em>cards</em></h1><p id="galleryHint">Swipe through your cards. Open one, then tap it to see its verse.</p></div><div id="gallery"></div></section>
+<section id="collection" hidden><div class="intro"><h1 data-i18n="My cards">My <em>cards</em></h1><p id="galleryHint">Swipe through your cards. Open one, then tap it to see its verse.</p></div><div id="gallery"></div></section>
 <section id="about" aria-labelledby="aboutTitle" hidden>
   <div class="aboutLayout">
     <div class="aboutCopy">
-      <h1 id="aboutTitle">About <em>Stillwater</em></h1>
+      <h1 id="aboutTitle" data-i18n="About Stillwater">About <em>Stillwater</em></h1>
       <h2>Texas A&amp;M Zen Buddhist Student Association</h2>
       <p>We’re a student club founded in 2025. Our aim is to help students meet the pressures of classes, exams, and everyday life through Zen Buddhist teachings and meditation.</p>
       <p>We made Stillwater for the moments when you have a little time to sit, whether you’re between classes or winding down after a long day. Choose a few minutes, settle into your seat, and bring your attention to your breath.</p>
@@ -42,7 +42,7 @@
 <footer><span><img src="mark.svg?v=charcoal-moon" alt=""> Texas A&amp;M Zen Buddhist Student Association</span><span>Stillwater · Daily meditation</span></footer></main>
 <dialog id="printFocus" aria-label="Selected card"><button type="button" class="focusBack close">← Back to my cards</button><div id="focusContent"></div></dialog>
 <dialog id="endDialog"><div class="modalhead"><h2>End this sit?</h2><button class="icon close" aria-label="Close"><i data-icon="x"></i></button></div><p>Ending early will discard this session. Complete the timer to collect your daily card.</p><div class="actions"><button class="primary close">Keep sitting</button><button class="secondary" id="confirmEnd">End session</button></div></dialog>
-<dialog id="reveal" aria-label="Meditation wallpaper"><img id="wallArt" alt=""><span id="edition"></span><canvas id="wallSurf" hidden aria-hidden="true"></canvas><button type="button" class="icon close" aria-label="Close wallpaper"><i data-icon="x"></i></button><div class="wallTools"><div class="wallVerse"><blockquote id="wallQuote"></blockquote><cite id="wallCite"></cite></div><div class="wallActions"><button type="button" id="readVerse">↑ &nbsp; Read reflection</button><button type="button" id="wallSave">Save wallpaper</button><button type="button" id="wallPause" hidden>Pause waves</button></div><span id="wallStatus" role="status"></span></div></dialog>
+<dialog id="reveal" aria-label="Meditation wallpaper"><img id="wallArt" alt=""><span id="edition"></span><canvas id="wallSurf" hidden aria-hidden="true"></canvas><button type="button" class="icon close" aria-label="Close wallpaper"><i data-icon="x"></i></button><div class="wallTools"><div class="wallVerse"><blockquote id="wallQuote"></blockquote><cite id="wallCite"></cite></div><div class="wallActions"><button type="button" id="readVerse">↑ &nbsp; <span>Read reflection</span></button><button type="button" id="wallSave">Save wallpaper</button><button type="button" id="wallPause" hidden>Pause waves</button></div><span id="wallStatus" role="status"></span></div></dialog>
 <dialog id="result" aria-labelledby="sheetTitle">
   <div class="modalhead"><h2 id="sheetTitle">Card notes</h2><button class="icon close" aria-label="Close reflection"><i data-icon="x"></i></button></div>
   <time class="label" id="resultDate"></time><blockquote id="quote"></blockquote>
